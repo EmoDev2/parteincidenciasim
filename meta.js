@@ -5,7 +5,7 @@ const SAVE_FIELDS = ["score", "stress", "combo", "maxCombo", "signed", "wrong", 
 function readSaveRaw() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 && Array.isArray(d.queue) ? d : null; } catch (e) { return null; } }
 let saveCache = readSaveRaw(), confirmNew = 0;
 function saveGame() {
-  if (!G || G.over || G.tut) return;
+  if (!G || G.over || G.tut || G.practice) return;
   const d = { v: 1, queue: G.queue.filter(p => !["stamp", "exit", "void"].includes(p.st)) };
   SAVE_FIELDS.forEach(k => d[k] = G[k]);
   try { const s = JSON.stringify(d); localStorage.setItem(SAVE_KEY, s); saveCache = JSON.parse(s); } catch (e) { }
@@ -173,6 +173,8 @@ function menuButtons(t, tx) {
   if (sv) button("newg", tx - 190, 378, 380, 48, now < confirmNew ? "¿Seguro? Se borra la guardada" : "Nueva partida", () => { Snd.click(); if (now < confirmNew) { confirmNew = 0; start(); } else confirmNew = now + 3.5; }, { size: now < confirmNew ? 18 : 22, color: now < confirmNew ? ["#ff9a8a", "#b0402a"] : undefined });
   button("how", tx - 190, sv ? 434 : 392, 380, sv ? 48 : 54, "¿Cómo se juega?", () => { Snd.click(); scene = "howto"; }, { size: 22 });
   button("snd", tx - 190, sv ? 490 : 460, 380, sv ? 48 : 54, Snd.muted ? "🔇  Sonido: NO" : "🔊  Sonido: SÍ", () => { Snd.toggle(); Snd.click(); }, { size: 22, color: ["#9ab8e8", "#4a68a8"] });
-  txt("🏆 Récord: " + best + " pts", tx, sv ? 574 : 548, { size: 24, align: "center", color: "#fff2b0", stroke: "#2a0f06", sw: 6, weight: "bold" });
+  button("evalses", tx - 190, sv ? 546 : 522, 184, 48, "📋 Evaluaciones", () => { Snd.click(); if (fade.dir) return; newGame(); G.tut = null; G.practice = true; startEval(); }, { size: 17, color: ["#e8c46a", "#a8782a"] });
+  button("clicker", tx + 6, sv ? 546 : 522, 184, 48, "🖱️ Clicker", () => { Snd.click(); go("clicker", () => Snd.music("menu")); }, { size: 17, color: ["#c49aff", "#6a3aa8"] });
+  txt("🏆 Récord: " + best + " pts", tx, sv ? 626 : 604, { size: 24, align: "center", color: "#fff2b0", stroke: "#2a0f06", sw: 6, weight: "bold" });
   txt(COPY, W / 2, 688, { size: 14, font: F_TYPE, align: "center", color: "#fff2b0", stroke: "rgba(20,10,5,.8)", sw: 4 });
 }
