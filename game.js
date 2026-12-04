@@ -932,6 +932,7 @@ function frame(t) {
   else if (scene === "mother") { if (S2) { updateMother(dt); drawMother(dt); } }
   else if (scene === "office") { if (S2) { updateOffice(dt); drawOffice(); } }
   else if (scene === "eval") drawEval(dt);
+  else if (scene === "clicker") drawClicker(dt);
   else if (scene === "over") drawOver();
   Snd.penTick(); drawFx(dt); drawCoinFx(dt); ctx.restore();
   if (fade.dir) { fade.a += dt * 4.5 * fade.dir; if (fade.dir > 0 && fade.a >= 1) { fade.a = 1; scene = fade.next; if (fade.fn) fade.fn(); fade.dir = -1; } else if (fade.dir < 0 && fade.a <= 0) { fade.a = 0; fade.dir = 0; } ctx.fillStyle = `rgba(10,5,15,${fade.a})`; ctx.fillRect(0, 0, W, H); }
