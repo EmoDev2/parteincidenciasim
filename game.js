@@ -146,6 +146,7 @@ function newGame() {
     shakeBtn: 0, hint: 0, difficulty: 0, rigor: 0, rank: 0, exps: 0, voids: 0, day: 1, dayCount: 0, evals: 0, coins: 0, items: {}, shop: false, call: false, pendingEval: false, saveT: 10
   };
   for (let i = 0; i < 2; i++) { const p = makeParte(0); G.queue.push(p); }
+  { const p = typeof dgPend === "function" ? dgPend() : 0; if (p > 0) { G.coins += p; try { localStorage.removeItem(DGM_KEY); } catch (e) { } setTimeout(() => toast("+" + p + " monedas del Dungeon", "#ffd75e"), 600); } }
   if (needTutorial()) startTutorial();
   toast("¡Comienza la jornada!", "#ffd75e");
   feed("Bear ha puesto un parte", "#ffd");

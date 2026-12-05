@@ -29,6 +29,10 @@ function dgStart() {
   DG = { t: 0, room: 0, hp: 5, maxHp: 5, score: 0, coins: 0, kills: 0, st: { rate: 3.2, dmg: 1, pierce: 0, multi: 1, speed: 1, shield: 0, magnet: 60 }, shieldLeft: 1, p: { x: 640, y: 480, vx: 0, vy: 0, face: 1, inv: 0, ph: 0, cd: 0 }, fx: { rapid: 0, dmg: 0, speed: 0, shield: 0, freeze: 0 }, magAll: 0, bul: [], foes: [], shots: [], parts: [], pick: [], txt: [], q: [], state: "intro", stT: 0, cards: [], auto: true, shake: 0, paused: false, hint: 7, look: look(false), floor: null, banner: "", bossMax: 0 };
   DG.p.look = avLook(); DG.floor = dgFloor(0); DG.state = "shop"; DG.stT = 0; DGS.runs++; dgSaveS();
 }
+const DGM_KEY = "ftp_dg_main";
+function dgPend() { try { return +localStorage.getItem(DGM_KEY) || 0; } catch (e) { return 0; } }
+function dgToMain(n) { if (n > 0) try { localStorage.setItem(DGM_KEY, String(dgPend() + n)); } catch (e) { } }
+function dgMainTotal() { return dgPend() + (typeof saveCache !== "undefined" && saveCache ? saveCache.coins || 0 : 0) + (typeof G !== "undefined" && G && !G.over ? 0 : 0); }
 function dgBegin() { const g = DG, st = g.st; g.maxHp = 5 + dgPl("hp"); g.hp = g.maxHp; st.dmg += dgPl("dmg"); st.rate *= 1 + 0.1 * dgPl("rate"); st.speed *= 1 + 0.05 * dgPl("speed"); st.magnet += 25 * dgPl("magnet"); st.multi += dgPl("multi"); dgRoomStart(); }
 function dgFloor(i) { const r = DG_ROOMS[i % DG_ROOMS.length], c = document.createElement("canvas"); c.width = 1280; c.height = 720; const x = c.getContext("2d");
   x.fillStyle = r[2]; x.fillRect(0, 0, 1280, 720); for (let j = 0; j < 18; j++) for (let k = 0; k < 10; k++) { x.fillStyle = (j + k) % 2 ? r[1] : r[2]; x.fillRect(40 + j * 68, 100 + k * 58, 68, 58); }
@@ -64,7 +68,7 @@ function dgHurt(dmg = 1) {
   const g = DG, p = g.p; if (p.inv > 0 || g.fx.shield > 0 || g.state === "dead") return;
   if (g.shieldLeft > 0) { g.shieldLeft--; p.inv = 0.8; g.txt.push({ x: p.x, y: p.y - 60, t: 0, s: "🗂️ ¡bloqueado!", c: "#9fe" }); Snd.tone(900, 0.1, "triangle", 0.1); return; }
   g.hp -= dmg; p.inv = 1.1; g.shake = 0.7; Snd.bad(); Snd.tone(160, 0.2, "sawtooth", 0.12, -60); g.txt.push({ x: p.x, y: p.y - 60, t: 0, s: "¡Cof!", c: "#ff8a6a" });
-  if (g.hp <= 0) { g.state = "dead"; DGS.kills += g.kills; dgSaveS(); g.stT = 0; const best = dgBest(); if (g.room + 1 > best) try { localStorage.setItem(DG_BEST_KEY, String(g.room + 1)); } catch (e) { } if (typeof CK !== "undefined") { CK.coins += g.coins; CK.total += g.coins; ckSave(); } Snd.scream && Snd.scream(); }
+  if (g.hp <= 0) { g.state = "dead"; DGS.kills += g.kills; dgSaveS(); g.stT = 0; const best = dgBest(); if (g.room + 1 > best) try { localStorage.setItem(DG_BEST_KEY, String(g.room + 1)); } catch (e) { } dgToMain(g.coins); Snd.scream && Snd.scream(); }
 }
 function dgKill(f) {
   const g = DG; g.kills++; g.score += f.type === "boss" ? 500 : 20 + g.room * 3; Snd.tone(rnd(300, 420), 0.15, "triangle", 0.1, -150); Snd.noise(0.12, 1200, 1, 0.08, "bandpass");
@@ -143,7 +147,7 @@ function dgDraw(dt) {
   // HUD
   ctx.fillStyle = "rgba(10,4,12,.72)"; ctx.fillRect(0, 0, W, 92);
   for (let i = 0; i < g.maxHp; i++) txt(i < g.hp ? "❤️" : "🖤", 24 + i * 38, 46, { size: 30 }); if (g.st.shield) txt("🗂️".repeat(g.shieldLeft), 24, 82, { size: 18 });
-  txt("Sala " + (g.room + 1) + " · " + DG_ROOMS[g.room % DG_ROOMS.length][0], W / 2, 38, { size: 28, font: F_TITLE, align: "center", color: "#ffd98a", stroke: "#1a0a04", sw: 6 }); txt("Puntos " + g.score + "   ·   🏆 mejor sala " + Math.max(dgBest(), 0) + "   ·   🪙 " + g.coins + "   ·   🏦 " + DGS.coins, W / 2, 70, { size: 17, font: F_TYPE, align: "center", color: "#fff2c8" });
+  txt("Sala " + (g.room + 1) + " · " + DG_ROOMS[g.room % DG_ROOMS.length][0], W / 2, 38, { size: 28, font: F_TITLE, align: "center", color: "#ffd98a", stroke: "#1a0a04", sw: 6 }); txt("Puntos " + g.score + "   ·   🏆 mejor sala " + Math.max(dgBest(), 0) + "   ·   🪙 sala " + g.coins + "   ·   🏦 banco " + DGS.coins + "   ·   📋 partes " + (dgMainTotal() + (g.state === "dead" ? 0 : g.coins)), W / 2, 70, { size: 17, font: F_TYPE, align: "center", color: "#fff2c8" });
   { let hy2 = 108; for (const k in g.fx) if (g.fx[k] > 0) { const ic = { rapid: "⚡", dmg: "🔥", speed: "👟", shield: "🛡️", freeze: "❄️" }[k]; ctx.fillStyle = "rgba(0,0,0,.55)"; rr(14, hy2 - 20, 92, 28, 8); ctx.fill(); txt(ic, 20, hy2, { size: 18 }); ctx.fillStyle = "#ffd75e"; ctx.fillRect(46, hy2 - 8, 54 * Math.min(1, g.fx[k] / 9), 6); hy2 += 32; } if (g.magAll > 0) txt("🧲", 20, hy2, { size: 18 }); }
   const boss = g.foes.find(f => f.type === "boss"); if (boss) { ctx.fillStyle = "rgba(0,0,0,.6)"; rr(340, 100, 600, 18, 8); ctx.fill(); ctx.fillStyle = "#d03a2a"; rr(340, 100, 600 * Math.max(0, boss.hp) / g.bossMax, 18, 8); ctx.fill(); txt("BEAR · EL JEFE DE LA VAPEADORA", 640, 114, { size: 12, font: F_TYPE, align: "center", color: "#fff" }); }
   button("dgauto", W - 290, 14, 130, 36, g.auto ? "AUTO: SÍ" : "AUTO: NO", () => { g.auto = !g.auto; Snd.click(); }, { size: 18, color: g.auto ? ["#7ad46a", "#2f8a2a"] : ["#c9c9d8", "#6a6a8a"] });
@@ -178,7 +182,7 @@ function dgFoe(f) {
   if (f.elite) txt("★", f.x, f.y - 64 * sc * 1.6 - 8, { size: 16, align: "center", color: "#ffd75e" });
   if (f.hp < f.max && f.type !== "boss") { ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(f.x - 16, f.y - 64 * sc * 1.6, 32, 5); ctx.fillStyle = "#e84a3a"; ctx.fillRect(f.x - 16, f.y - 64 * sc * 1.6, 32 * f.hp / f.max, 5); }
 }
-function dgExit(toMenu) { dgSaveS(); if (DG && DG.state !== "dead" && typeof CK !== "undefined") { CK.coins += DG.coins; CK.total += DG.coins; ckSave(); } if (typeof cv !== "undefined") cv.style.cursor = ""; DG = null; go("menu", () => Snd.music("menu")); }
+function dgExit(toMenu) { dgSaveS(); if (DG && DG.state !== "dead") dgToMain(DG.coins); if (typeof cv !== "undefined") cv.style.cursor = ""; DG = null; go("menu", () => Snd.music("menu")); }
 addEventListener("keydown", e => { if (typeof scene === "undefined" || scene !== "dungeon" || !DG) return; dgKeys[e.code] = true; if (e.code === "KeyF") { DG.auto = !DG.auto; Snd.click(); } if (e.code === "Escape" || e.code === "KeyP") DG.paused = !DG.paused; if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault(); });
 addEventListener("keyup", e => { dgKeys[e.code] = false; });
 addEventListener("blur", () => { for (const k in dgKeys) dgKeys[k] = false; });

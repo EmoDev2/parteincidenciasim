@@ -13,8 +13,8 @@ function saveGame() {
 function clearSave() { saveCache = null; try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
 function loadGame() {
   const d = saveCache; if (!d) { newGame(); return; }
-  newGame(); G.tut = null; toasts.length = 0; G.feed = [];
-  SAVE_FIELDS.forEach(k => { if (d[k] !== undefined) G[k] = d[k]; }); G.items = G.items || {};
+  newGame(); const carry = G.coins; G.tut = null; toasts.length = 0; G.feed = [];
+  SAVE_FIELDS.forEach(k => { if (d[k] !== undefined) G[k] = d[k]; }); G.items = G.items || {}; G.coins = (G.coins || 0) + carry;
   G.queue = JSON.parse(JSON.stringify(d.queue)); for (const p of G.queue) { delete p.st; delete p.result; p.at = 0; p.sigSnd = false; p.lines = null; parteSeq = Math.max(parteSeq, p.id); }
   if (!G.queue.length) G.queue.push(makeParte(G.difficulty));
   toast("Partida recuperada · Jornada " + G.day, "#8fe28f"); feed("Partida cargada. A seguir firmando.", "#9fe");
