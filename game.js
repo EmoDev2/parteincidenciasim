@@ -5,7 +5,7 @@ const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 const F_TITLE = '"UnifrakturCook","Old English Text MT","Luminari",serif', F_HAND = '"Patrick Hand","Caveat","Segoe Script","Bradley Hand","Comic Sans MS",cursive';
 const F_TYPE = '"Special Elite","Courier New",monospace', F_UI = '"Lora","Georgia","Times New Roman",serif';
 const ICON = new Image(); ICON.src = "icon.png";
-const IM = {}; [["mug", "png"], ["clock", "png"], ["plant", "png"], ["stamp", "png"], ["pen", "png"], ["papers", "png"], ["sheet", "png"], ["desk", "jpg"], ["paper", "jpg"], ["loading", "jpg"]].forEach(([n, e]) => { const i = new Image(); i.onload = () => { IM[n] = i; }; i.src = "img/" + n + "." + e; }); // PNG/JPG reales en /img (sustituibles por tus fotos)
+const IM = {}; [["mug", "png"], ["clock", "png"], ["plant", "png"], ["stamp", "png"], ["pen", "png"], ["papers", "png"], ["sheet", "png"], ["desk", "jpg"], ["paper", "jpg"], ["loading-v2", "jpg"]].forEach(([n, e]) => { const i = new Image(); i.onload = () => { IM[n.replace("-v2", "")] = i; }; i.src = "img/" + n + "." + e; }); // PNG/JPG reales en /img (sustituibles por tus fotos)
 let K = 1;
 function fit() {
   const s = Math.min(innerWidth / W, innerHeight / H), dpr = Math.min(2, window.devicePixelRatio || 1);
