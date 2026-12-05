@@ -397,10 +397,11 @@ function drawPaper(p, t) {
   if (!pl.sig.length) txt("firma aquí con el ratón", SIGR.x + SIGR.w / 2, SIGR.y + 30, { size: 22, font: F_HAND, color: "rgba(0,0,0,.22)", align: "center" });
   for (const s of pl.sig) penLine(s, 2.6, "#0b2a8a");
   if (pl.sig.length) txt("borrar", SIGR.x + SIGR.w - 6, SIGR.y - 4, { size: 12, font: F_TYPE, color: "#a01818", align: "right", weight: "bold" });
-  // vista previa de la expulsión: lo que has escrito y si cuadra (✓ / ✗)
-  { const tp = timePreview(p); if (tp) { const bx = 350, by = 628, bw = 262, bh = 60; ctx.fillStyle = tp.ok ? "rgba(210,245,210,.85)" : "rgba(255,215,205,.85)"; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = tp.ok ? "#2a8a3a" : "#b02a1a"; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
-    txt("EXPULSIÓN: lo que pones", bx + 8, by + 14, { size: 11, font: F_TYPE, color: "#4a3a20", weight: "bold" }); txt(tp.text, bx + 8, by + 42, { size: 24, font: F_HAND, color: "#0b2a8a" });
-    txt(tp.ok ? "✔" : "✘", bx + bw - 26, by + 44, { size: 40, weight: "bold", color: tp.ok ? "#1e9a3a" : "#c02a1a", align: "center" }); } }
+  // vista previa de la expulsión (hueco libre a la derecha de las casillas; no tapa SÍ/NO)
+  { const tp = timePreview(p); if (tp) { const bx = 452, by = 496, bw = 180, bh = 31; ctx.fillStyle = tp.ok ? "rgba(210,245,210,.9)" : "rgba(255,215,205,.9)"; rr(bx, by, bw, bh, 6); ctx.fill(); ctx.strokeStyle = tp.ok ? "#2a8a3a" : "#b02a1a"; ctx.lineWidth = 2; ctx.stroke();
+    let fs = 17; ctx.font = `${fs}px ${F_HAND}`; while (fs > 10 && ctx.measureText(tp.text).width > bw - 46) { fs--; ctx.font = `${fs}px ${F_HAND}`; }
+    txt("Pones:", bx + 6, by + 11, { size: 9, font: F_TYPE, color: "#4a3a20" }); txt(tp.text, bx + 6, by + 25, { size: fs, font: F_HAND, color: "#0b2a8a" });
+    txt(tp.ok ? "✔" : "✘", bx + bw - 18, by + 25, { size: 24, weight: "bold", color: tp.ok ? "#1e9a3a" : "#c02a1a", align: "center" }); } }
   // sellos de resultado
   if (p.result && (p.st === "stamp" || p.st === "exit")) {
     const k = back(p.at / 0.35), ok = p.result.ok;
