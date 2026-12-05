@@ -440,15 +440,14 @@ function drawPaperSprite(x, y, s, r, red) {
 }
 function drawMenu(dt) {
   menu.t += dt; const t = menu.t;
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#150c3a"); g.addColorStop(0.45, "#6a2060"); g.addColorStop(0.75, "#e8704a"); g.addColorStop(1, "#ffc062"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (const s of menu.stars) { ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + s.p)); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
-  const rg = ctx.createRadialGradient(1120, 120, 10, 1120, 120, 160); rg.addColorStop(0, "rgba(255,240,200,.9)"); rg.addColorStop(0.3, "rgba(255,230,170,.25)"); rg.addColorStop(1, "rgba(255,230,170,0)"); ctx.fillStyle = rg; ctx.fillRect(900, 0, 380, 320);
-  ctx.fillStyle = "#fff4d0"; ctx.beginPath(); ctx.arc(1120, 120, 46, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(200,170,120,.4)"; for (const [a, b, c] of [[1105, 108, 9], [1135, 132, 7], [1120, 100, 5]]) { ctx.beginPath(); ctx.arc(a, b, c, 0, 7); ctx.fill(); }
-  for (const c of menu.clouds) { c.x += c.v * dt; if (c.x > W + 150) c.x = -150; ctx.fillStyle = "rgba(255,200,210,.35)"; for (const [dx, dy, r] of [[0, 0, 34], [36, -8, 40], [76, 2, 32], [38, 12, 34]]) { ctx.beginPath(); ctx.arc(c.x + dx * c.s, c.y + dy * c.s, r * c.s, 0, 7); ctx.fill(); } }
-  ctx.fillStyle = "#3a1a50"; ctx.beginPath(); ctx.moveTo(0, 560); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, 520 + Math.sin(x * 0.012) * 40 + Math.sin(x * 0.03) * 12); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
-  drawSchool(910, 640, 0.72, t);
-  ctx.fillStyle = "#4a7a3a"; ctx.fillRect(0, 628, W, H - 628); ctx.fillStyle = "#3a6a2c"; for (let x = 0; x < W; x += 24) ctx.fillRect(x + (t * 10 % 24), 628, 10, 4);
-  ctx.fillStyle = "#c7a76a"; ctx.fillRect(0, 668, W, 52);
+  if (IM.loading) {
+    const z = 1.02 + 0.015 * Math.sin(t * 0.4), ox = Math.sin(t * 0.35) * 8;
+    ctx.save(); ctx.translate(W / 2 + ox, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); ctx.drawImage(IM.loading, 0, 0, W, H);
+    const mg = ctx.createRadialGradient(1100, 190, 20, 1100, 190, 150 + Math.sin(t * 2) * 14); mg.addColorStop(0, "rgba(255,240,200,.35)"); mg.addColorStop(1, "rgba(255,240,200,0)"); ctx.fillStyle = mg; ctx.fillRect(900, 0, 380, 400);
+    [[482, 430], [540, 430], [740, 430], [798, 430], [482, 505], [798, 505], [394, 312], [874, 392]].forEach(([x, y], i) => { const a = Math.max(0, Math.sin(t * 3 + i * 1.9)) * 0.35, gg = ctx.createRadialGradient(x, y + 24, 3, x, y + 24, 40); gg.addColorStop(0, `rgba(255,220,120,${a})`); gg.addColorStop(1, "rgba(255,220,120,0)"); ctx.fillStyle = gg; ctx.fillRect(x - 40, y - 16, 80, 80); });
+    ctx.restore();
+    const sh = ctx.createLinearGradient(520, 0, W, 0); sh.addColorStop(0, "rgba(10,4,20,0)"); sh.addColorStop(1, "rgba(10,4,20,.55)"); ctx.fillStyle = sh; ctx.fillRect(520, 0, W - 520, H);
+  } else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#150c3a"); g.addColorStop(0.75, "#e8704a"); g.addColorStop(1, "#ffc062"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   for (const k of menu.kids) { k.x += k.dir * k.v * dt; k.ph += dt * k.v * 0.12; if (k.x > W + 60) k.x = -60; if (k.x < -60) k.x = W + 60; person(k.x, k.y, k.s, Object.assign({}, k.look, { phase: k.ph, flip: k.dir })); }
   for (const p of menu.papers) { p.y -= p.v * dt; p.x += Math.sin(t + p.p) * 20 * dt; p.r += p.vr * dt; if (p.y < -50) { p.y = H + 40; p.x = rnd(0, W); } drawPaperSprite(p.x, p.y, p.s, p.r, 1); }
   // icono
@@ -971,6 +970,7 @@ let lastT = performance.now();
 function frame(t) {
   requestAnimationFrame(frame); // se pide primero: un error en un fotograma no congela el juego
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; now += dt; btns = [];
+  if (scene !== "clicker" && scene !== "dungeon" && cv.style.cursor === "none") cv.style.cursor = ""; // el cursor propio solo vive en esas escenas
   ctx.setTransform(K, 0, 0, K, 0, 0); ctx.clearRect(0, 0, W, H);
   ctx.save(); if (shake > 0) { ctx.translate(rnd(-1, 1) * shake * 10, rnd(-1, 1) * shake * 10); shake = Math.max(0, shake - dt * 2.2); }
   if (scene === "press") drawPress();
@@ -983,6 +983,7 @@ function frame(t) {
   else if (scene === "office") { if (S2) { updateOffice(dt); drawOffice(); } }
   else if (scene === "eval") drawEval(dt);
   else if (scene === "clicker") drawClicker(dt);
+  else if (scene === "dungeon") dgDraw(dt);
   else if (scene === "over") drawOver();
   Snd.penTick(); drawFx(dt); drawCoinFx(dt); ctx.restore();
   if (fade.dir) { fade.a += dt * 4.5 * fade.dir; if (fade.dir > 0 && fade.a >= 1) { fade.a = 1; scene = fade.next; if (fade.fn) fade.fn(); fade.dir = -1; } else if (fade.dir < 0 && fade.a <= 0) { fade.a = 0; fade.dir = 0; } ctx.fillStyle = `rgba(10,5,15,${fade.a})`; ctx.fillRect(0, 0, W, H); }

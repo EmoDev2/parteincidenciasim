@@ -159,7 +159,7 @@ function drawLoading(dt) {
   // sello que va estampando
   if (IM.stamp) { const c = (t * 1.5) % 1, dy = c < 0.6 ? -28 * Math.sin(c / 0.6 * Math.PI) : 0; ctx.drawImage(IM.stamp, bx + bw * pr - 20, by - 50 + dy, 40, 56); }
   txt(COPY, W / 2, 708, { size: 13, font: F_TYPE, align: "center", color: "#fff2b0", stroke: "rgba(0,0,0,.8)", sw: 4 });
-  if (t >= LOAD.dur && !LOAD.done && !fade.dir) { LOAD.done = true; const nx = LOAD.next || "menu"; LOAD.next = null; go(nx, nx === "clicker" ? () => Snd.music("menu") : undefined); }
+  if (t >= LOAD.dur && !LOAD.done && !fade.dir) { LOAD.done = true; const nx = LOAD.next || "menu"; LOAD.next = null; go(nx, nx !== "menu" ? () => { Snd.music("menu"); if (nx === "dungeon") dgStart(); } : undefined); }
 }
 
 /* ---------- botones del menú principal ---------- */
@@ -175,6 +175,7 @@ function menuButtons(t, tx) {
   button("snd", tx - 190, sv ? 490 : 460, 380, sv ? 48 : 54, Snd.muted ? "🔇  Sonido: NO" : "🔊  Sonido: SÍ", () => { Snd.toggle(); Snd.click(); }, { size: 22, color: ["#9ab8e8", "#4a68a8"] });
   button("evalses", tx - 190, sv ? 546 : 522, 184, 48, "📋 Evaluaciones", () => { Snd.click(); if (fade.dir) return; newGame(); G.tut = null; G.practice = true; startEval(); }, { size: 17, color: ["#e8c46a", "#a8782a"] });
   button("clicker", tx + 6, sv ? 546 : 522, 184, 48, "🖱️ Clicker", () => { Snd.click(); go("loading", () => { startLoading(); LOAD.dur = 3.4; LOAD.next = "clicker"; LOAD.msgs = ["Calentando los sellos del clicker…", "Despertando a las mascotas del claustro…", "Contando monedas del AMPA…", "¡A farmear partes!"].sort(() => Math.random() - 0.5); }); }, { size: 17, color: ["#c49aff", "#6a3aa8"] });
-  txt("🏆 Récord: " + best + " pts", tx, sv ? 626 : 604, { size: 24, align: "center", color: "#fff2b0", stroke: "#2a0f06", sw: 6, weight: "bold" });
+  button("dungeon", tx - 190, sv ? 602 : 578, 380, 44, "🚬  Dungeon del Instituto", () => { Snd.click(); go("loading", () => { startLoading(); LOAD.dur = 3.4; LOAD.next = "dungeon"; LOAD.msgs = ["Repartiendo pergaminos de castigo…", "Los vapeadores se esconden en los baños…", "Cargando las taquillas del dungeon…", "¡Que no te toque el humo!"].sort(() => Math.random() - 0.5); }); }, { size: 21, color: ["#ff8a6a", "#a8321a"] });
+  txt("🏆 Récord: " + best + " pts", tx, sv ? 676 : 652, { size: 24, align: "center", color: "#fff2b0", stroke: "#2a0f06", sw: 6, weight: "bold" });
   txt(COPY, W / 2, 688, { size: 14, font: F_TYPE, align: "center", color: "#fff2b0", stroke: "rgba(20,10,5,.8)", sw: 4 });
 }
