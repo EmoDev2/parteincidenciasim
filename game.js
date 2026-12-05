@@ -486,6 +486,7 @@ function drawMenu(dt) {
   ctx.beginPath(); ctx.moveTo(bx + 60, by + 62); ctx.lineTo(bx + 40, by + 84); ctx.lineTo(bx + 90, by + 62); ctx.fillStyle = "rgba(255,250,230,.95)"; ctx.fill(); ctx.stroke();
   const tl = wrap(MENU_TAGS[menu.tag], bw - 36, `19px ${F_HAND}`); tl.forEach((l, i) => txt(l, tx, by + 26 + i * 22 - (tl.length - 1) * 8, { size: 21, font: F_HAND, color: "#3a200a", align: "center" })); ctx.restore();
   menuButtons(t, tx);
+  button("market", 14, 14, 200, 46, "📈 BITSKECH", () => { Snd.click(); go("market", () => { mkOpen(); Snd.music("menu"); }); }, { size: 20, color: ["#26c281", "#157a52"] });
   if (typeof avLook === "function") { const cx = 1214, cy = 646, hov = M.x > cx - 46 && M.x < cx + 46 && M.y > cy - 46 && M.y < cy + 46, r = 42 + (hov ? 4 : 0) + Math.sin(t * 3) * 1.5;
     ctx.save(); ctx.shadowColor = "rgba(255,184,216,.9)"; ctx.shadowBlur = 18 + Math.sin(t * 3) * 8; ctx.fillStyle = "#3a1a50"; ctx.beginPath(); ctx.arc(cx, cy, r + 4, 0, 7); ctx.fill(); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip(); const bg = ctx.createLinearGradient(0, cy - r, 0, cy + r); bg.addColorStop(0, "#ffb8d8"); bg.addColorStop(1, "#b04a80"); ctx.fillStyle = bg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); person(cx, cy + 106 * 1.9 + 2, 1.9, avLook({ flip: 1, bob: Math.sin(t * 2.2) * 1.2 })); ctx.restore();
@@ -945,8 +946,8 @@ function drawFx(dt) {
 function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
 function paperLocal() { const p = curParte(); if (!p || p.st !== "work" || G.paused || G.shop || G.call || PAD) return null; return { x: M.x - PX, y: M.y - PY, p }; }
 cv.addEventListener("pointerdown", e => {
-  e.preventDefault(); Snd.init(); if (!Snd.musicMode && !["press", "splash", "black", "loading"].includes(scene)) Snd.music(scene === "menu" || scene === "howto" ? "menu" : "play");
-  const q = pt(e); M.x = q.x; M.y = q.y; M.down = true; if (scene === "press") { startSplash(); return; } if (fade.dir || ["splash", "black", "loading"].includes(scene)) return; try { cv.setPointerCapture(e.pointerId); } catch (er) { }
+  e.preventDefault(); Snd.init(); if (!Snd.musicMode && !["press", "warning", "splash", "black", "loading"].includes(scene)) Snd.music(scene === "menu" || scene === "howto" ? "menu" : "play");
+  const q = pt(e); M.x = q.x; M.y = q.y; M.down = true; if (scene === "press") { startSplash(); return; } if (fade.dir || ["warning", "splash", "black", "loading"].includes(scene)) return; try { cv.setPointerCapture(e.pointerId); } catch (er) { }
   for (let i = btns.length - 1; i >= 0; i--) { const b = btns[i]; if (!b.disabled && M.x >= b.x && M.x <= b.x + b.w && M.y >= b.y && M.y <= b.y + b.h) { b.fn(); return; } }
   if ((scene === "mother" || scene === "office") && S2 && S2.showP) return;
   if (scene === "mother" || scene === "office") { if (dlgClick()) return; if (DLG.cur && DLG.done) { dlgNext(); return; } }
@@ -1001,6 +1002,7 @@ function frame(t) {
   ctx.setTransform(K, 0, 0, K, 0, 0); ctx.clearRect(0, 0, W, H);
   ctx.save(); if (shake > 0) { ctx.translate(rnd(-1, 1) * shake * 10, rnd(-1, 1) * shake * 10); shake = Math.max(0, shake - dt * 2.2); }
   if (scene === "press") drawPress();
+  else if (scene === "warning") drawWarning(dt);
   else if (scene === "splash") drawSplash(dt);
   else if (scene === "black") drawBlack(dt);
   else if (scene === "loading") drawLoading(dt);
@@ -1012,6 +1014,7 @@ function frame(t) {
   else if (scene === "clicker") drawClicker(dt);
   else if (scene === "dungeon") dgDraw(dt);
   else if (scene === "avatar") avDraw(dt);
+  else if (scene === "market") mkDraw(dt);
   else if (scene === "over") drawOver();
   Snd.penTick(); drawFx(dt); drawCoinFx(dt); ctx.restore();
   if (fade.dir) { fade.a += dt * 4.5 * fade.dir; if (fade.dir > 0 && fade.a >= 1) { fade.a = 1; scene = fade.next; if (fade.fn) fade.fn(); fade.dir = -1; } else if (fade.dir < 0 && fade.a <= 0) { fade.a = 0; fade.dir = 0; } ctx.fillStyle = `rgba(10,5,15,${fade.a})`; ctx.fillRect(0, 0, W, H); }

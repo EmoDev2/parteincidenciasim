@@ -20,7 +20,7 @@ function loadGame() {
   toast("Partida recuperada · Jornada " + G.day, "#8fe28f"); feed("Partida cargada. A seguir firmando.", "#9fe");
   if (G.pendingEval) { G.evals = Math.max(0, G.evals - 1); setTimeout(startEval, 500); }
 }
-addEventListener("pagehide", () => { if (typeof scene !== "undefined" && scene !== "menu" && !["splash", "press", "black", "loading", "over"].includes(scene)) saveGame(); });
+addEventListener("pagehide", () => { if (typeof scene !== "undefined" && scene !== "menu" && !["warning", "splash", "press", "black", "loading", "over"].includes(scene)) saveGame(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && typeof scene !== "undefined" && scene === "play") saveGame(); });
 
 /* ---------- monedas ---------- */
@@ -83,8 +83,9 @@ function drawPress() {
   ctx.save(); ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(now * 2.2)); txt("Presiona cualquier botón para continuar", W / 2, H / 2 + 10, { size: 34, align: "center", color: "#fff" }); ctx.restore();
   txt(COPY, W / 2, 690, { size: 15, align: "center", color: "#777" });
 }
-function startSplash() {
-  if (scene !== "press") return; scene = "splash"; SPLASH.t = 0;
+function startSplash() { if (scene !== "press") return; if (typeof warnStart === "function") { warnStart(); return; } beginSplash(); }
+function beginSplash() {
+  scene = "splash"; SPLASH.t = 0;
   // acorde suave de presentación
   [[261.6, 0.5], [392, 0.7], [523.3, 0.9], [784, 1.15]].forEach(([f, d]) => Snd.note(f, 3.2, d, 0.07, { parts: [["sine", 1, 1], ["sine", 2, 0.25], ["triangle", 3, 0.06]], atk: 0.25, dest: Snd.sfx }));
 }

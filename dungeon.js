@@ -37,7 +37,7 @@ function dgFloor(i) { const r = DG_ROOMS[i % DG_ROOMS.length], c = document.crea
   x.fillStyle = "rgba(0,0,0,.4)"; x.fillRect(0, 100, 40, 620); x.fillRect(1240, 100, 40, 620); x.fillRect(0, 696, 1280, 24);
   x.strokeStyle = "#0a0610"; x.lineWidth = 6; x.strokeRect(40, 100, 1200, 596); return c; }
 function dgRoomStart() {
-  const g = DG, i = g.room, boss = (i + 1) % 5 === 0, n = boss ? 5 + Math.floor(i / 5) * 2 : Math.min(46, 4 + Math.floor(i * 2.4)), gap = Math.max(0.22, 0.7 - i * 0.025); g.floor = dgFloor(i); g.foes = []; g.shots = []; g.q = []; g.banner = DG_ROOMS[i % DG_ROOMS.length][0]; g.shieldLeft = g.st.shield; g.bossMax = 0;
+  const g = DG, i = g.room, boss = (i + 1) % 5 === 0, n = boss ? 5 + Math.floor(i / 5) * 2 : Math.min(70, 5 + Math.floor(i * 3)), gap = Math.max(0.22, 0.7 - i * 0.025); g.floor = dgFloor(i); g.foes = []; g.shots = []; g.q = []; g.banner = DG_ROOMS[i % DG_ROOMS.length][0]; g.shieldLeft = g.st.shield; g.bossMax = 0;
   const types = ["vape", "vape", "run"]; if (i >= 1) types.push("nube"); if (i >= 3) types.push("nube", "vape", "run"); if (i >= 5) types.push("tank", "tank"); if (i >= 8) types.push("run", "vape", "tank");
   if (boss) g.q.push({ at: 0.8, type: "boss" }); for (let k = 0; k < n; k++) g.q.push({ at: 1.2 + k * (boss ? Math.max(0.8, 1.6 - i * 0.03) : gap), type: pick(types) });
   if (!boss && i >= 2) for (let k = 0; k < Math.floor(i / 3); k++) g.q.push({ at: 1.6 + k * 3.2 + rnd(0, 1), type: pick(["run", "run", "vape"]), pack: 3 + Math.floor(i / 6) });
