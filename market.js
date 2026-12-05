@@ -62,7 +62,7 @@ function mkDraw(dt) {
   ctx.fillStyle = "#080c14"; ctx.fillRect(0, 0, W, H);
   // barra superior
   ctx.fillStyle = "#0d1320"; ctx.fillRect(0, 0, W, 56); ctx.fillStyle = "#1e2a40"; ctx.fillRect(0, 55, W, 1);
-  txt("📈", 16, 38, { size: 28 }); txt("BITSKECH", 54, 30, { size: 22, font: MKF, weight: "bold", color: "#e8f0ff" }); txt("MERCADO SIMULADO · DINERO FICTICIO", 54, 47, { size: 10, font: MKF, color: "#5a6c8e" });
+  txt("📈", 16, 38, { size: 28 }); txt("BITSKECH", 54, 30, { size: 22, font: MKF, weight: "bold", color: "#e8f0ff" }); txt("MERCADO DE INVERSIÓN", 54, 47, { size: 10, font: MKF, color: "#5a6c8e" });
   const nw = mkNW(), pl = nw - MK.dep, kv = [["PATRIMONIO", mkK(nw) + " BSK$", "#e8f0ff"], ["EFECTIVO", mkK(MK.cash) + " BSK$", "#9fb4d8"], ["P/L TOTAL", (pl >= 0 ? "+" : "") + mkK(pl), pl >= 0 ? MK_UP : MK_DN], ["REALIZADO", (MK.real >= 0 ? "+" : "") + mkK(MK.real), MK.real >= 0 ? MK_UP : MK_DN]];
   kv.forEach(([k, v, c], i) => { const x = 330 + i * 190; txt(k, x, 24, { size: 10, font: MKF, color: "#5a6c8e" }); txt(v, x, 46, { size: 19, font: MKF, weight: "bold", color: c }); });
   const open = (Math.floor(t * 1.7) % 2) ? "#26c281" : "#1c7a55"; ctx.fillStyle = open; ctx.beginPath(); ctx.arc(1112, 18, 5, 0, 7); ctx.fill(); txt("MERCADO ABIERTO 24/7", 1124, 22, { size: 10, font: MKF, color: "#7a8cae" });
@@ -90,9 +90,10 @@ function mkDraw(dt) {
   txt("CANTIDAD", 928, 184, { size: 11, font: MKF, color: "#7a8cae" }); [1, 5, 10, 50, "max"].forEach((v, i) => mkBtn("mkq" + i, 928 + i * 64, 192, 58, 28, v === "max" ? "MÁX" : String(v), () => { Snd.click(); MK.qty = v; }, { on: MK.qty === v, bg: "#4a8aff", fg: "#fff", size: 13 }));
   const sh = q0 === "max" ? "(máx)" : ""; txt(`Coste compra ≈ ${mkK((q0 === "max" ? mxB : q0) * p * (1 + MK_FEE))}  ·  Venta ≈ ${mkK((q0 === "max" ? mxS : Math.min(q0, mxS)) * p * (1 - MK_FEE))} ${sh}`, 928, 244, { size: 11, font: MKF, color: "#9fb4d8" });
   mkBtn("mkbuy", 928, 256, 156, 46, "COMPRAR", () => mkTrade("buy"), { on: true, bg: MK_UP, size: 17 }); mkBtn("mksell", 1096, 256, 156, 46, "VENDER", () => mkTrade("sell"), { on: true, bg: MK_DN, fg: "#fff", size: 17 });
-  txt("TU POSICIÓN", 928, 332, { size: 11, font: MKF, color: "#7a8cae" });
-  if (ps) { const v = ps.q * p, gl = v - ps.q * ps.c, gp = (p / ps.c - 1) * 100; [["Cantidad", String(ps.q)], ["Precio medio", mkF(ps.c)], ["Valor", mkF(v) + " BSK$"]].forEach(([k, val], i) => { txt(k, 928, 354 + i * 20, { size: 12, font: MKF, color: "#7a8cae" }); txt(val, 1252, 354 + i * 20, { size: 12, font: MKF, align: "right", color: "#e8f0ff" }); }); txt("P/L latente", 928, 414, { size: 12, font: MKF, color: "#7a8cae" }); txt((gl >= 0 ? "+" : "") + mkF(gl) + "  (" + (gp >= 0 ? "+" : "") + gp.toFixed(2) + "%)", 1252, 414, { size: 13, font: MKF, weight: "bold", align: "right", color: gl >= 0 ? MK_UP : MK_DN }); }
-  else txt("Sin posición abierta en " + sel, 928, 360, { size: 12, font: MKF, color: "#5a6c8e" });
+  mkBtn("mkall", 928, 308, 324, 20, "VENDER TODA LA POSICIÓN DE " + sel, () => { const q = MK.qty; MK.qty = "max"; mkTrade("sell"); MK.qty = q; }, { size: 11, tc: "#ef8a94" });
+  txt("TU POSICIÓN", 928, 340, { size: 11, font: MKF, color: "#7a8cae" });
+  if (ps) { const v = ps.q * p, gl = v - ps.q * ps.c, gp = (p / ps.c - 1) * 100; [["Cantidad", String(ps.q)], ["Precio medio", mkF(ps.c)], ["Valor", mkF(v) + " BSK$"]].forEach(([k, val], i) => { txt(k, 928, 362 + i * 19, { size: 12, font: MKF, color: "#7a8cae" }); txt(val, 1252, 362 + i * 19, { size: 12, font: MKF, align: "right", color: "#e8f0ff" }); }); txt("P/L latente", 928, 424, { size: 12, font: MKF, color: "#7a8cae" }); txt((gl >= 0 ? "+" : "") + mkF(gl) + "  (" + (gp >= 0 ? "+" : "") + gp.toFixed(2) + "%)", 1252, 424, { size: 13, font: MKF, weight: "bold", align: "right", color: gl >= 0 ? MK_UP : MK_DN }); }
+  else txt("Sin posición abierta en " + sel, 928, 368, { size: 12, font: MKF, color: "#5a6c8e" });
   if (MK.msgT > 0) { ctx.globalAlpha = Math.min(1, MK.msgT); txt(MK.msg, 1090, 462, { size: 11, font: MKF, align: "center", color: "#f0c040" }); ctx.globalAlpha = 1; }
   // cartera
   mkPanel(12, 488, 600, 198, "CARTERA"); const keys = Object.keys(MK.pos); ["ACTIVO", "CANT.", "P. MEDIO", "PRECIO", "VALOR", "P/L"].forEach((c, i) => txt(c, [26, 150, 232, 330, 428, 596][i], 534, { size: 10, font: MKF, color: "#5a6c8e", align: i === 5 ? "right" : "left" }));
@@ -104,11 +105,14 @@ function mkDraw(dt) {
   const rows = [["🪙→BSK$", "ck2b", [100, 1000, 10000, "max"]], ["BSK$→🪙", "b2ck", [100, 1000, 10000, "max"]], ["🏦→BSK$ ×5", "dg2b", [10, 100, 1000, "max"]]];
   rows.forEach(([lb, kd, am], r) => { const y = 544 + r * 46; txt(lb, 636, y + 24, { size: 11, font: MKF, weight: "bold", color: "#9fb4d8" }); am.forEach((v, i) => mkBtn("mks" + r + i, 722 + i * 56, y + 4, 52, 30, v === "max" ? "TODO" : v >= 1000 ? v / 1000 + "k" : String(v), () => mkSwap(kd, v), { size: 12 })); });
   // noticias
-  mkPanel(962, 488, 306, 198, "NOTICIAS DEL MERCADO"); if (!MK.news.length) txt("Sin noticias por ahora…", 976, 530, { size: 12, font: MKF, color: "#5a6c8e" });
-  MK.news.slice(0, 6).forEach((nw2, i) => { const y = 520 + i * 26, up = nw2.pc >= 0, d = new Date(nw2.t), hh = d.toLocaleTimeString("es-ES"); txt(hh, 976, y + 10, { size: 10, font: MKF, color: "#5a6c8e" }); txt(up ? "▲" : "▼", 1042, y + 11, { size: 12, font: MKF, color: up ? MK_UP : MK_DN }); const l = wrap(nw2.x, 200, `11px ${MKF}`)[0]; txt(l.length < nw2.x.length ? l + "…" : l, 1058, y + 10, { size: 11, font: MKF, color: "#c8d4e8" }); });
+  mkPanel(962, 488, 306, 198, ""); [["NOTICIAS", 0], ["ÓRDENES", 1]].forEach(([l, v], i) => mkBtn("mknt" + v, 972 + i * 88, 494, 84, 20, l, () => { Snd.click(); MK.ntab = v; }, { on: (MK.ntab || 0) === v, bg: "#4a8aff", fg: "#fff", size: 11 }));
+  if ((MK.ntab || 0) === 0) { if (!MK.news.length) txt("Sin noticias por ahora…", 976, 540, { size: 12, font: MKF, color: "#5a6c8e" });
+    MK.news.slice(0, 6).forEach((nw2, i) => { const y = 524 + i * 25, up = nw2.pc >= 0, hh = new Date(nw2.t).toLocaleTimeString("es-ES"); txt(hh, 976, y + 10, { size: 10, font: MKF, color: "#5a6c8e" }); txt(up ? "▲" : "▼", 1042, y + 11, { size: 12, font: MKF, color: up ? MK_UP : MK_DN }); const l = wrap(nw2.x, 200, `11px ${MKF}`)[0]; txt(l.length < nw2.x.length ? l + "…" : l, 1058, y + 10, { size: 11, font: MKF, color: "#c8d4e8" }); }); }
+  else { if (!MK.log.length) txt("Aún no has operado.", 976, 540, { size: 12, font: MKF, color: "#5a6c8e" });
+    MK.log.slice(0, 6).forEach((o, i) => { const y = 524 + i * 25, bu = o.side === "buy"; txt(new Date(o.t).toLocaleTimeString("es-ES"), 976, y + 10, { size: 10, font: MKF, color: "#5a6c8e" }); txt(bu ? "COMPRA" : "VENTA", 1042, y + 10, { size: 11, font: MKF, weight: "bold", color: bu ? MK_UP : MK_DN }); txt(o.q + " " + o.s + " @ " + mkF(o.px), 1100, y + 10, { size: 11, font: MKF, color: "#c8d4e8" }); }); }
   // cinta inferior
   ctx.fillStyle = "#0d1320"; ctx.fillRect(0, 692, W, 28); ctx.fillStyle = "#1e2a40"; ctx.fillRect(0, 692, W, 1);
-  let tk = ""; for (const a of MK_A) { const hh = MK.hist[a.s], ref = hh.length > 60 ? hh[hh.length - 60].o : hh[0].o, c = (MK.price[a.s] / ref - 1) * 100; tk += `${a.s} ${mkF(MK.price[a.s])} ${c >= 0 ? "▲" : "▼"}${Math.abs(c).toFixed(2)}%      `; } tk += "·  Mercado ficticio con dinero de juego: no es consejo financiero ni dinero real  ·      ";
+  let tk = ""; for (const a of MK_A) { const hh = MK.hist[a.s], ref = hh.length > 60 ? hh[hh.length - 60].o : hh[0].o, c = (MK.price[a.s] / ref - 1) * 100; tk += `${a.s} ${mkF(MK.price[a.s])} ${c >= 0 ? "▲" : "▼"}${Math.abs(c).toFixed(2)}%      `; } tk += "·  Bitskech: invierte, vende y cambia tus monedas  ·      ";
   ctx.save(); ctx.beginPath(); ctx.rect(0, 692, W, 28); ctx.clip(); ctx.font = `13px ${MKF}`; const tw = ctx.measureText(tk).width; ctx.fillStyle = "#9fb4d8"; ctx.textAlign = "left"; const off = (t * 50) % tw; for (let x = -off; x < W; x += tw) ctx.fillText(tk, x, 711); ctx.restore();
 }
 addEventListener("pagehide", () => { if (MK) mkSave(); });

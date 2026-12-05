@@ -2,14 +2,16 @@
 (function () {
   const VERSION = "2.0", SEEN_KEY = "ftp_trailer_seen_v" + VERSION;
   const PATCH = [
-    ["🖱️", "Clicker de farmeo", "Combos, FRENESÍ, modos Examen y Jornada escolar, eventos raros (ratón, fantasma, OVNI…), logros y cursores personalizables."],
-    ["🐾", "12 mascotas desbloqueables", "Gato, perro, búho, dragón, unicornio y Bear… cada una con su poder, su voz y su condición para desbloquearla. Más mejoras bloqueadas y descripciones al pasar el ratón."],
+    ["📈", "Bitskech: el mercado", "Invierte en 7 activos con gráfico de velas, compra y vende, mira la cartera y cambia monedas entre el clicker, el dungeon y Bitskech. Se guarda solo."],
+    ["⚔️", "Dungeon del Instituto", "Hordas cada vez más fuertes, élites, tanques, jefe cada 5 salas, 6 power-ups, autoshot, banco guardado y tienda de mejoras permanentes."],
+    ["🧑", "Vestidor de avatar", "Género, cuerpo, 10 peinados, 7 expresiones (¡mala leche!), gafas, ropa y accesorios con miniaturas. Algunos objetos se compran con monedas."],
+    ["🐾", "12 mascotas desbloqueables", "Gato, perro, búho, dragón, unicornio y Bear… cada una con su poder, su voz y su condición para desbloquearla."],
+    ["🖱️", "Clicker de farmeo", "Combos, FRENESÍ, modos Examen y Jornada escolar, eventos raros, logros y cursores, ahora con el cursor gaming RGB."],
+    ["🖼️", "Portada nueva", "Pasillo del instituto, distintivo VERSIÓN 2 y un botón de Parches en el menú para volver a ver estas notas."],
+    ["⚠️", "Aviso inicial", "Tras el logo aparece una advertencia: es una parodia para reírse, con todo inventado."],
     ["📋", "Sesión de evaluaciones", "Ya puedes abrirla desde el menú cuando quieras, sin esperar a la jornada 5."],
-    ["👩", "Madres con nombre y carácter", "44 nombres y 10 estilos (presidenta del AMPA, abogada, abuela, influencer…). Los temas rotan sin repetirse."],
-    ["🏫", "Jefatura y llamadas a casa", "Interrogatorios, cargos y llamadas distintas cada vez."],
-    ["✍️", "Mejor reconocimiento de números", "El 1 con rabito o inclinado ya no se confunde con un 7."],
-    ["✔✘", "Vista previa de la expulsión", "Abajo del parte verás cuánto tiempo pones y un ✔ o ✘ al instante."],
-    ["⚡", "Más fluido", "Menos lag y un cursor blanco nuevo."]
+    ["👩", "Madres con nombre y carácter", "44 nombres y 10 estilos. Los temas rotan sin repetirse; jefatura y llamadas, distintas cada vez."],
+    ["✍️", "Mejor reconocimiento de números", "El 1 con rabito o inclinado ya no se confunde con un 7. Abajo del parte, vista previa de la expulsión con ✔ o ✘."]
   ];
   const css = document.createElement("style");
   css.textContent = `

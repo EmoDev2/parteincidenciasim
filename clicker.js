@@ -20,7 +20,8 @@ const CK_CUR = [
   { id: "lupa", name: "Lupa de inspector", ic: "🔍", cost: 150, col: ["#c9f0ff", "#9ab8e8", "#fff"], desc: "Ondas más grandes" },
   { id: "martillo", name: "Martillo de Jefatura", ic: "🔨", cost: 300, col: ["#aaa", "#ff9a5a", "#ffd75e"], desc: "Cada clic hace temblar" },
   { id: "estrella", name: "Estrella dorada", ic: "⭐", cost: 600, col: ["#ffd75e", "#fff2b0", "#ffb84a"], desc: "Lluvia de oro" },
-  { id: "bear", name: "Garra de Bear", ic: "🐻", cost: 1000, col: ["#ff6a5a", "#ffb84a", "#8a3a1a"], desc: "Rastro de fuego" }
+  { id: "bear", name: "Garra de Bear", ic: "🐻", cost: 1000, col: ["#ff6a5a", "#ffb84a", "#8a3a1a"], desc: "Rastro de fuego" },
+  { id: "gaming", name: "Cursor gaming RGB", ic: "🎮", cost: 800, col: ["#ff2a6d", "#ffd02a", "#2aff7a", "#2ad4ff", "#a02aff"], desc: "Neón arcoíris y estela RGB" }
 ];
 const CK_RANKS = [[0, "Alumno en prácticas"], [100, "Becario"], [400, "Profe interino"], [1200, "Jefe de estudios"], [3500, "Subdirector"], [10000, "Director"], [30000, "Inspector de Educación"], [100000, "Ministro del Parte"]];
 const CK_ACH = [
@@ -264,10 +265,10 @@ function ckFrame(dt) {
   if (CK.showCur) {
     btns.push({ id: "ckblock2", x: 0, y: 0, w: W, h: H, fn: () => { } }); ctx.fillStyle = "rgba(10,4,2,.95)"; rr(140, 40, 1000, 640, 20); ctx.fill(); ctx.strokeStyle = "#9fe0b0"; ctx.lineWidth = 4; ctx.stroke();
     txt("🎨 Personalizar cursor", W / 2, 96, { size: 34, weight: "bold", align: "center", color: "#9fe0b0" }); txt("Monedas: " + Math.floor(CK.coins), W / 2, 128, { size: 18, align: "center", font: F_TYPE, color: "#ffd75e" });
-    CK_CUR.forEach((c, i) => { const col = i % 3, row = Math.floor(i / 3), x = 170 + col * 315, y = 150 + row * 220, own = CK.curOwned[c.id], sel = CK.cur === c.id;
-      ctx.fillStyle = sel ? "rgba(122,212,106,.25)" : "rgba(255,255,255,.07)"; rr(x, y, 295, 200, 16); ctx.fill(); if (sel) { ctx.strokeStyle = "#7ad46a"; ctx.lineWidth = 4; rr(x, y, 295, 200, 16); ctx.stroke(); }
-      txt(c.ic, x + 147, y + 70 + Math.sin(now * 3 + i) * 5, { size: 56, align: "center" }); txt(c.name, x + 147, y + 110, { size: 19, weight: "bold", align: "center", color: "#fff2b0" }); txt(c.desc, x + 147, y + 132, { size: 14, align: "center", font: F_TYPE, color: "#c9a870" });
-      button("ckc" + c.id, x + 50, y + 144, 195, 44, sel ? "✔ En uso" : own ? "Usar" : c.cost + " €", () => { if (own) { CK.cur = c.id; Snd.click(); ckSave(); } else if (CK.coins >= c.cost) { CK.coins -= c.cost; CK.curOwned[c.id] = 1; CK.cur = c.id; Snd.coin(); Snd.ok(); ckBanner(c.ic + " " + c.name, "Cursor desbloqueado", "#9fe0b0"); ckSave(); } else { Snd.bad(); CK.msg = "Te faltan monedas"; CK.msgT = 1.5; } }, { size: 20, disabled: sel, color: own ? ["#7ad46a", "#2f8a2a"] : CK.coins >= c.cost ? ["#ffd75e", "#c08a1a"] : ["#8a8a8a", "#5a5a5a"] }); });
+    CK_CUR.forEach((c, i) => { const col = i % 4, row = Math.floor(i / 4), x = 150 + col * 245, y = 150 + row * 220, own = CK.curOwned[c.id], sel = CK.cur === c.id;
+      ctx.fillStyle = sel ? "rgba(122,212,106,.25)" : "rgba(255,255,255,.07)"; rr(x, y, 230, 200, 16); ctx.fill(); if (sel) { ctx.strokeStyle = "#7ad46a"; ctx.lineWidth = 4; rr(x, y, 230, 200, 16); ctx.stroke(); }
+      txt(c.ic, x + 115, y + 70 + Math.sin(now * 3 + i) * 5, { size: 56, align: "center" }); txt(c.name, x + 115, y + 110, { size: 19, weight: "bold", align: "center", color: "#fff2b0" }); txt(c.desc, x + 115, y + 132, { size: 14, align: "center", font: F_TYPE, color: "#c9a870" });
+      button("ckc" + c.id, x + 18, y + 144, 194, 44, sel ? "✔ En uso" : own ? "Usar" : c.cost + " €", () => { if (own) { CK.cur = c.id; Snd.click(); ckSave(); } else if (CK.coins >= c.cost) { CK.coins -= c.cost; CK.curOwned[c.id] = 1; CK.cur = c.id; Snd.coin(); Snd.ok(); ckBanner(c.ic + " " + c.name, "Cursor desbloqueado", "#9fe0b0"); ckSave(); } else { Snd.bad(); CK.msg = "Te faltan monedas"; CK.msgT = 1.5; } }, { size: 20, disabled: sel, color: own ? ["#7ad46a", "#2f8a2a"] : CK.coins >= c.cost ? ["#ffd75e", "#c08a1a"] : ["#8a8a8a", "#5a5a5a"] }); });
     button("ckcurx", W / 2 - 90, 626, 180, 44, "Cerrar", () => { Snd.click(); CK.showCur = false; }, { size: 22, color: ["#ff9a8a", "#b0402a"] }); }
   if (CK.showAch) {
     btns.push({ id: "ckblock", x: 0, y: 0, w: W, h: H, fn: () => { } }); ctx.fillStyle = "rgba(10,4,2,.94)"; rr(90, 30, 1100, 660, 20); ctx.fill(); ctx.strokeStyle = "#ffd75e"; ctx.lineWidth = 4; ctx.stroke();
@@ -277,9 +278,9 @@ function ckFrame(dt) {
   if (CK.dark > 0) { const a = Math.min(1, CK.dark, 12 - CK.dark + 0.3), rg = ctx.createRadialGradient(M.x, M.y, 40, M.x, M.y, 190); rg.addColorStop(0, "rgba(0,0,0,0)"); rg.addColorStop(1, `rgba(0,0,0,${0.94 * a})`); ctx.fillStyle = rg; ctx.fillRect(-20, -20, W + 40, H + 40); }
   { if (typeof cv !== "undefined") cv.style.cursor = (fade.dir > 0 && fade.next !== "clicker") ? "" : "none"; const cu = CK_CUR.find(c => c.id === CK.cur) || CK_CUR[0];
     CK.trail.push({ x: M.x, y: M.y }); if (CK.trail.length > 10) CK.trail.shift();
-    CK.trail.forEach((t, i) => { ctx.globalAlpha = i / CK.trail.length * 0.4; ctx.fillStyle = cu.col[i % cu.col.length]; ctx.beginPath(); ctx.arc(t.x, t.y, 2 + i * 0.7, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
-    if (cu.id === "flecha") ckArrow(M.x, M.y, 1 - CK.press * 0.2); else { ctx.save(); ctx.translate(M.x, M.y); ctx.rotate(-0.25 + CK.press * (cu.id === "martillo" ? -0.9 : 0.3)); const sc = 1 - CK.press * 0.25 + (M.down ? -0.1 : 0); ctx.scale(sc, sc); txt(cu.ic, 0, 10, { size: 34, align: "center" }); ctx.restore(); }
-    if (cu.id !== "flecha") { ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2a0f06"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(M.x, M.y, 3, 0, 7); ctx.fill(); ctx.stroke(); } }
+    CK.trail.forEach((t, i) => { ctx.globalAlpha = i / CK.trail.length * 0.4; ctx.fillStyle = cu.id === "gaming" ? `hsl(${(now * 220 + i * 28) % 360},100%,60%)` : cu.col[i % cu.col.length]; ctx.beginPath(); ctx.arc(t.x, t.y, 2 + i * 0.7, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    if (cu.id === "flecha") ckArrow(M.x, M.y, 1 - CK.press * 0.2); else if (cu.id === "gaming") { ctx.save(); ctx.translate(M.x, M.y); const k = 1.2 - CK.press * 0.2, hu = (now * 220) % 360; ctx.scale(k, k); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 22); ctx.lineTo(5.5, 17); ctx.lineTo(9.5, 26); ctx.lineTo(13, 24.5); ctx.lineTo(9, 16); ctx.lineTo(16, 16); ctx.closePath(); ctx.shadowColor = `hsl(${hu},100%,60%)`; ctx.shadowBlur = 16; ctx.fillStyle = "#0b0b14"; ctx.fill(); ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeStyle = `hsl(${hu},100%,62%)`; ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 1.2; ctx.strokeStyle = `hsl(${(hu + 120) % 360},100%,70%)`; ctx.stroke(); ctx.restore(); } else { ctx.save(); ctx.translate(M.x, M.y); ctx.rotate(-0.25 + CK.press * (cu.id === "martillo" ? -0.9 : 0.3)); const sc = 1 - CK.press * 0.25 + (M.down ? -0.1 : 0); ctx.scale(sc, sc); txt(cu.ic, 0, 10, { size: 34, align: "center" }); ctx.restore(); }
+    if (cu.id !== "flecha" && cu.id !== "gaming") { ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2a0f06"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(M.x, M.y, 3, 0, 7); ctx.fill(); ctx.stroke(); } }
   ckTipDraw();
   // banners
   if (CK.ban.length) { const b = CK.ban[0]; b.age += dt; const dur = b.dur || 2.2, k = Math.min(1, b.age * 5, (dur - b.age) * 5); ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.translate(W / 2, 90 - (1 - Math.max(0, k)) * 40); ctx.scale(0.8 + 0.2 * Math.max(0, k), 0.8 + 0.2 * Math.max(0, k));
@@ -389,6 +390,7 @@ const ckSfx = {
 };
 /* ---- tooltips ---- */
 function ckTip(x, y, w, h, title, lines, id) {
+  if (CK.showCur || CK.showAch) return;
   if (M.x >= x && M.x <= x + w && M.y >= y && M.y <= y + h) { CK.tipN = { x, y, w, h, title, lines }; if (CK.tipId !== title) { CK.tipId = title; ckSfx.hover(id || 0); } }
 }
 function ckTipDraw() {

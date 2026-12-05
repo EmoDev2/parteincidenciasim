@@ -487,6 +487,7 @@ function drawMenu(dt) {
   const tl = wrap(MENU_TAGS[menu.tag], bw - 36, `19px ${F_HAND}`); tl.forEach((l, i) => txt(l, tx, by + 26 + i * 22 - (tl.length - 1) * 8, { size: 21, font: F_HAND, color: "#3a200a", align: "center" })); ctx.restore();
   menuButtons(t, tx);
   button("market", 14, 14, 200, 46, "📈 BITSKECH", () => { Snd.click(); go("market", () => { mkOpen(); Snd.music("menu"); }); }, { size: 20, color: ["#26c281", "#157a52"] });
+  button("patches", 14, 68, 200, 42, "📜 PARCHES", () => { Snd.click(); if (window.__mega) window.__mega.showPatch(); }, { size: 19, color: ["#f0d088", "#a8741f"] });
   if (typeof avLook === "function") { const cx = 1214, cy = 646, hov = M.x > cx - 46 && M.x < cx + 46 && M.y > cy - 46 && M.y < cy + 46, r = 42 + (hov ? 4 : 0) + Math.sin(t * 3) * 1.5;
     ctx.save(); ctx.shadowColor = "rgba(255,184,216,.9)"; ctx.shadowBlur = 18 + Math.sin(t * 3) * 8; ctx.fillStyle = "#3a1a50"; ctx.beginPath(); ctx.arc(cx, cy, r + 4, 0, 7); ctx.fill(); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip(); const bg = ctx.createLinearGradient(0, cy - r, 0, cy + r); bg.addColorStop(0, "#ffb8d8"); bg.addColorStop(1, "#b04a80"); ctx.fillStyle = bg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); person(cx, cy + 106 * 1.9 + 2, 1.9, avLook({ flip: 1, bob: Math.sin(t * 2.2) * 1.2 })); ctx.restore();

@@ -83,7 +83,7 @@ function drawPress() {
   ctx.save(); ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(now * 2.2)); txt("Presiona cualquier botón para continuar", W / 2, H / 2 + 10, { size: 34, align: "center", color: "#fff" }); ctx.restore();
   txt(COPY, W / 2, 690, { size: 15, align: "center", color: "#777" });
 }
-function startSplash() { if (scene !== "press") return; if (typeof warnStart === "function") { warnStart(); return; } beginSplash(); }
+function startSplash() { if (scene !== "press") return; beginSplash(); }
 function beginSplash() {
   scene = "splash"; SPLASH.t = 0;
   // acorde suave de presentación
@@ -101,7 +101,7 @@ function drawSplash(dt) {
     if (LOGO.complete && LOGO.naturalWidth !== 0) ctx.drawImage(LOGO, W / 2 - s / 2, H / 2 - s / 2 - 16, s, s); else txt("MALLIONIC", W / 2, H / 2, { size: 80, weight: "bold", align: "center", color: "#3f3f3f" });
     txt(COPY, W / 2, 690, { size: 15, align: "center", color: "#6a6a6a" }); ctx.restore();
   }
-  if (t >= total) { scene = "black"; BLACK.t = 0; }
+  if (t >= total) { if (typeof warnStart === "function") warnStart(); else { scene = "black"; BLACK.t = 0; } }
 }
 
 /* ---------- negro (2 s) y pantalla de carga animada ---------- */

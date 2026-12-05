@@ -2,7 +2,7 @@
 const WARN = { t: 0, IN: 7, HOLD: 9, OUT: 3, skip: 0, nodes: null, last: 0, beat: 0, ready: false, ptr: false };
 const WARN_TEXT = "Este juego es una parodia humorística creada únicamente para echar unas risas. Todos los personajes, nombres, centros, situaciones y hechos que aparecen son ficticios y están exagerados con fines cómicos; cualquier parecido con personas, centros educativos o sucesos reales es pura coincidencia. El juego no menciona ni representa a ningún instituto real. No fomenta, promueve ni justifica ninguna conducta, y no se burla de nadie en la vida real: los vapeadores, los castigos y las expulsiones que ves son un chiste absurdo y no deben tomarse como ejemplo. Si algo te incomoda, recuerda que es solo un juego: respira, desahógate y firma. Gracias por jugar con buen humor.";
 function warnStart() {
-  if (scene !== "press") return; scene = "warning"; WARN.t = 0; WARN.skip = 0; WARN.last = 0; WARN.beat = 0; WARN.ptr = !!M.down;
+  if (scene !== "splash") return; scene = "warning"; WARN.t = 0; WARN.skip = 0; WARN.last = 0; WARN.beat = 0; WARN.ptr = !!M.down;
   const c = Snd.ctx; if (!c || !Snd.master) return;
   const out = c.createGain(); out.gain.value = 0; out.connect(Snd.master); const rv = Snd.rev ? c.createGain() : null; if (rv) { rv.gain.value = 0.5; out.connect(rv); rv.connect(Snd.rev); }
   const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260; lp.Q.value = 6; lp.connect(out);
@@ -30,5 +30,5 @@ function drawWarning(dt) {
   ctx.globalAlpha = 1;
   if (t > 4 && !WARN.skip && t < WARN.IN + WARN.HOLD) txt("pulsa para continuar", W / 2, 690, { size: 15, font: F_TYPE, align: "center", color: `rgba(200,180,180,${0.35 + 0.2 * Math.sin(t * 3)})` });
   ctx.fillStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.04})`; for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
-  if (t >= total) { warnStop(0.6); beginSplash(); }
+  if (t >= total) { warnStop(0.6); scene = "black"; BLACK.t = 0; }
 }
