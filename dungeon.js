@@ -15,7 +15,7 @@ let DG = null; const dgKeys = {};
 const dgBest = () => { try { return +localStorage.getItem(DG_BEST_KEY) || 0; } catch (e) { return 0; } };
 function dgStart() {
   DG = { t: 0, room: 0, hp: 5, maxHp: 5, score: 0, coins: 0, kills: 0, st: { rate: 3.2, dmg: 1, pierce: 0, multi: 1, speed: 1, shield: 0, magnet: 60 }, shieldLeft: 1, p: { x: 640, y: 480, vx: 0, vy: 0, face: 1, inv: 0, ph: 0, cd: 0 }, bul: [], foes: [], shots: [], parts: [], pick: [], txt: [], q: [], state: "intro", stT: 0, cards: [], auto: true, shake: 0, paused: false, hint: 7, look: look(false), floor: null, banner: "", bossMax: 0 };
-  DG.p.look = look(Math.random() < 0.5); dgRoomStart(); DG.state = "intro"; DG.stT = 0;
+  DG.p.look = avLook(); dgRoomStart(); DG.state = "intro"; DG.stT = 0;
 }
 function dgFloor(i) { const r = DG_ROOMS[i % DG_ROOMS.length], c = document.createElement("canvas"); c.width = 1280; c.height = 720; const x = c.getContext("2d");
   x.fillStyle = r[2]; x.fillRect(0, 0, 1280, 720); for (let j = 0; j < 18; j++) for (let k = 0; k < 10; k++) { x.fillStyle = (j + k) % 2 ? r[1] : r[2]; x.fillRect(40 + j * 68, 100 + k * 58, 68, 58); }
@@ -134,7 +134,7 @@ function dgDraw(dt) {
   if (typeof cv !== "undefined") cv.style.cursor = (fade.dir > 0 && fade.next !== "dungeon") ? "" : "none";
   if (g.state !== "dead") { ctx.strokeStyle = g.auto ? "#9fe" : "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(M.x, M.y, 11 + (M.down ? -3 : 0), 0, 7); ctx.moveTo(M.x - 18, M.y); ctx.lineTo(M.x - 6, M.y); ctx.moveTo(M.x + 6, M.y); ctx.lineTo(M.x + 18, M.y); ctx.moveTo(M.x, M.y - 18); ctx.lineTo(M.x, M.y - 6); ctx.moveTo(M.x, M.y + 6); ctx.lineTo(M.x, M.y + 18); ctx.stroke(); } else if (typeof ckArrow === "function") ckArrow(M.x, M.y, 1);
 }
-function dgPlayer() { const g = DG, p = g.p; ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 20, 7, 0, 0, 7); ctx.fill(); if (p.inv > 0 && Math.floor(g.t * 18) % 2) ctx.globalAlpha = 0.4; person(p.x, p.y, 0.62, Object.assign({}, p.look, { shirt: "#8a2a5a", phase: p.ph, flip: M.x < p.x ? -1 : 1, arm: 0, happy: 0 })); ctx.globalAlpha = 1; }
+function dgPlayer() { const g = DG, p = g.p; ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 20, 7, 0, 0, 7); ctx.fill(); if (p.inv > 0 && Math.floor(g.t * 18) % 2) ctx.globalAlpha = 0.4; person(p.x, p.y, 0.62, Object.assign({}, p.look, { phase: p.ph, flip: M.x < p.x ? -1 : 1, arm: 0, happy: 0 })); ctx.globalAlpha = 1; }
 function dgFoe(f) {
   ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(f.x, f.y + 2, f.r, f.r * 0.35, 0, 0, 7); ctx.fill();
   if (f.tele > 0) { ctx.globalAlpha = 0.5 + 0.4 * Math.sin(f.tele * 30); ctx.strokeStyle = "#ff8a6a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, 26 * (1 - f.tele / 0.6) + 8, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; return; }
