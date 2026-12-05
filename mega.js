@@ -43,14 +43,15 @@
   const gameMute = on => { try { if (on) { wasMuted = Snd.muted; if (!Snd.muted) Snd.toggle(); } else if (!wasMuted && Snd.muted) Snd.toggle(); } catch (e) { } };
   const showPatch = () => { mega.classList.add("on"); mega.querySelectorAll("li").forEach(li => { li.style.animation = "none"; li.offsetWidth; li.style.animation = ""; }); };
   const closePatch = () => mega.classList.remove("on");
+  const dressUp = () => { let made = true; try { made = !!localStorage.getItem("ftp_avatar_made"); } catch (e) { } if (!made && typeof go === "function" && typeof scene !== "undefined" && scene === "menu") go("avatar"); };
   function playTrailer() {
     closePatch(); tv.classList.add("on"); gameMute(true); vid.currentTime = 0; vid.muted = false;
     vid.play().catch(() => { vid.muted = true; vid.play().catch(() => { }); });
   }
   function endTrailer() { try { vid.pause(); } catch (e) { } tv.classList.remove("on"); gameMute(false); try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) { } showPatch(); }
   vid.addEventListener("ended", endTrailer); tv.querySelector(".skip").onclick = endTrailer;
-  mega.querySelector(".no").onclick = closePatch; mega.querySelector(".go").onclick = playTrailer;
-  addEventListener("keydown", e => { if (e.key === "Escape") { if (tv.classList.contains("on")) endTrailer(); else if (mega.classList.contains("on")) closePatch(); } }, true);
+  mega.querySelector(".no").onclick = () => { closePatch(); dressUp(); }; mega.querySelector(".go").onclick = playTrailer;
+  addEventListener("keydown", e => { if (e.key === "Escape") { if (tv.classList.contains("on")) endTrailer(); else if (mega.classList.contains("on")) { closePatch(); dressUp(); } } }, true);
   for (const el of [mega, tv]) for (const ev of ["pointerdown", "pointerup", "click", "touchstart"]) el.addEventListener(ev, e => e.stopPropagation());
   // al llegar al menú por primera vez en esta sesión
   const iv = setInterval(() => {

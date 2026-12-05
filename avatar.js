@@ -9,6 +9,7 @@ const AV_ACCC = ["#d94f4f", "#4f86d9", "#4fb06a", "#f1c40f", "#9b59b6", "#222222
 const AV_TABS = ["Cuerpo", "Pelo", "Cara", "Ropa", "Extras"];
 let AV = (() => { try { return Object.assign({}, AV_DEF, JSON.parse(localStorage.getItem(AV_KEY) || "{}")); } catch (e) { return Object.assign({}, AV_DEF); } })();
 const avSave = () => { try { localStorage.setItem(AV_KEY, JSON.stringify(AV)); } catch (e) { } };
+const avMade = () => { try { localStorage.setItem("ftp_avatar_made", "1"); } catch (e) { } };
 const avLook = extra => Object.assign({}, AV, { fem: AV.g === 1 ? 1 : 0 }, extra);
 const AVE = { tab: 0, t: 0, saved: 0, spin: 0 };
 function avRandom() {
@@ -47,5 +48,22 @@ function avDraw(dt) {
   else { y = avOpts(y, "Accesorio", "acc", [["Ninguno", 0], ["Gorra", 1], ["Cinta", 2], ["Auriculares", 3], ["Lazo", 4], ["Corona", 5], ["Mascarilla", 6]]); avSw(y, "Color del accesorio", "accC", AV_ACCC); }
   button("avrnd", 640, 640, 190, 50, "🎲 Aleatorio", () => { Snd.click(); avRandom(); ckSfx.jingle(4); }, { size: 20, color: ["#9ab8e8", "#4a68a8"] });
   button("avrst", 838, 640, 170, 50, "↺ Restablecer", () => { Snd.click(); AV = Object.assign({}, AV_DEF); avSave(); }, { size: 18, color: ["#c9c9d8", "#6a6a8a"] });
-  button("avok", 1016, 640, 224, 50, "✔ Guardar y volver", () => { Snd.click(); avSave(); AVE.saved = 1; go("menu"); }, { size: 19, color: ["#7ad46a", "#2f8a2a"] });
+  button("avok", 1016, 640, 224, 50, "✔ Guardar y volver", () => { Snd.click(); avSave(); avMade(); AVE.saved = 1; go("menu"); }, { size: 19, color: ["#7ad46a", "#2f8a2a"] });
+}
+
+/* distintivo VERSIÓN 2 (menú y carga) */
+function verBadge(x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.16 + Math.sin(t * 2) * 0.03); const k = s * (1 + Math.sin(t * 4) * 0.04); ctx.scale(k, k);
+  ctx.shadowColor = "rgba(255,200,60,.9)"; ctx.shadowBlur = 20 + Math.sin(t * 4) * 8;
+  ctx.fillStyle = "#c0281c"; ctx.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r = i % 2 ? 62 : 74; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.62); } ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 4; ctx.strokeStyle = "#ffe9a0"; ctx.stroke();
+  txt("VERSIÓN", 0, -6, { size: 22, font: F_TITLE, align: "center", color: "#fff2c8", stroke: "#4a0a06", sw: 5 }); txt("2", 0, 28, { size: 40, font: F_TITLE, align: "center", color: "#ffd75e", stroke: "#4a0a06", sw: 7 });
+  ctx.restore();
+}
+
+function verRibbon(x, y, t, w = 270, h = 30, fs = 20) {
+  ctx.save(); ctx.translate(x, y); const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, "#e8402c"); g.addColorStop(1, "#8a1208");
+  ctx.shadowColor = "rgba(255,180,60,.8)"; ctx.shadowBlur = 14 + Math.sin(t * 4) * 6; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w / 2 - 16, 0); ctx.lineTo(-w / 2, -h / 2); ctx.lineTo(w / 2, -h / 2); ctx.lineTo(w / 2 + 16, 0); ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 3; ctx.strokeStyle = "#ffe9a0"; ctx.stroke(); ctx.save(); ctx.clip(); ctx.fillStyle = "rgba(255,255,255,.35)"; const sx = ((t * 0.5) % 1.6 - 0.3) * (w + 60) - w / 2 - 30; ctx.beginPath(); ctx.moveTo(sx, -h); ctx.lineTo(sx + 26, -h); ctx.lineTo(sx + 6, h); ctx.lineTo(sx - 20, h); ctx.fill(); ctx.restore();
+  txt("★  VERSIÓN 2  ★", 0, fs * 0.36, { size: fs, font: F_TITLE, align: "center", color: "#fff2c8", stroke: "#3a0a04", sw: 5 }); ctx.restore();
 }

@@ -142,6 +142,7 @@ function drawLoading(dt) {
   // título
   const k = back(Math.min(1, t / 0.8)), ty = 68 + Math.sin(t * 2) * 3;
   ctx.save(); ctx.translate(W / 2, ty); ctx.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); txt("Firma Tu Parte de Incidencias", 0, 0, { size: 58, font: F_TITLE, align: "center", color: "#ffe9a0", stroke: "#2a0f06", sw: 10 }); ctx.restore();
+  if (typeof verRibbon === "function") verRibbon(W / 2, ty + 48, t, 250, 28, 19);
   // panel: mensaje, barra y porcentaje
   const px = 300, py = 506, pw = 640, ph = 118;
   ctx.fillStyle = "rgba(18,8,22,.86)"; rr(px, py, pw, ph, 18); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#c79a4a"; ctx.stroke();
@@ -172,7 +173,9 @@ function menuButtons(t, tx) {
   button("snd", tx - 190, sv ? 490 : 460, 380, sv ? 48 : 54, Snd.muted ? "🔇  Sonido: NO" : "🔊  Sonido: SÍ", () => { Snd.toggle(); Snd.click(); }, { size: 22, color: ["#9ab8e8", "#4a68a8"] });
   button("evalses", tx - 190, sv ? 546 : 522, 184, 48, "📋 Evaluaciones", () => { Snd.click(); if (fade.dir) return; newGame(); G.tut = null; G.practice = true; startEval(); }, { size: 17, color: ["#e8c46a", "#a8782a"] });
   button("clicker", tx + 6, sv ? 546 : 522, 184, 48, "🖱️ Clicker", () => { Snd.click(); go("loading", () => { startLoading(); LOAD.dur = 3.4; LOAD.next = "clicker"; LOAD.msgs = ["Calentando los sellos del clicker…", "Despertando a las mascotas del claustro…", "Contando monedas del AMPA…", "¡A farmear partes!"].sort(() => Math.random() - 0.5); }); }, { size: 17, color: ["#c49aff", "#6a3aa8"] });
-  button("dungeon", tx - 190, sv ? 602 : 578, 380, 44, "🚬  Dungeon del Instituto", () => { Snd.click(); go("loading", () => { startLoading(); LOAD.dur = 3.4; LOAD.next = "dungeon"; LOAD.msgs = ["Repartiendo pergaminos de castigo…", "Los vapeadores se esconden en los baños…", "Cargando las taquillas del dungeon…", "¡Que no te toque el humo!"].sort(() => Math.random() - 0.5); }); }, { size: 21, color: ["#ff8a6a", "#a8321a"] });
-  txt("🏆 Récord: " + best + " pts", tx, sv ? 676 : 652, { size: 24, align: "center", color: "#fff2b0", stroke: "#2a0f06", sw: 6, weight: "bold" });
+  { const dx = tx - 190, dy = sv ? 600 : 576, k = Math.sin(t * 5) * 0.5 + 0.5; ctx.save(); ctx.shadowColor = `rgba(255,${90 + k * 80 | 0},40,${0.55 + k * 0.4})`; ctx.shadowBlur = 22 + k * 22; ctx.fillStyle = "rgba(255,120,50,.5)"; rr(dx - 3, dy - 3, 386, 52, 16); ctx.fill(); ctx.restore();
+    for (let i = 0; i < 7; i++) { const ph = (t * 0.7 + i / 7) % 1, px = dx + 20 + i * 56 + Math.sin(t * 2 + i) * 10, py = dy - ph * 46; ctx.globalAlpha = (1 - ph) * 0.55; ctx.fillStyle = "#e8e0f0"; ctx.beginPath(); ctx.arc(px, py, 5 + ph * 12, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  button("dungeon", tx - 190, sv ? 600 : 576, 380, 46, "🚬  DUNGEON DEL INSTITUTO  ⚔", () => { Snd.click(); go("loading", () => { startLoading(); LOAD.dur = 3.4; LOAD.next = "dungeon"; LOAD.msgs = ["Repartiendo pergaminos de castigo…", "Los vapeadores se esconden en los baños…", "Cargando las taquillas del dungeon…", "¡Que no te toque el humo!"].sort(() => Math.random() - 0.5); }); }, { size: 21, color: ["#ff8a6a", "#a8321a"] });
+  txt("🏆 Récord: " + best + " pts", tx, sv ? 684 : 660, { size: 24, align: "center", color: "#fff2b0", stroke: "#2a0f06", sw: 6, weight: "bold" });
   txt(COPY, W / 2, 688, { size: 14, font: F_TYPE, align: "center", color: "#fff2b0", stroke: "rgba(20,10,5,.8)", sw: 4 });
 }

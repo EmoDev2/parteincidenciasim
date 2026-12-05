@@ -478,16 +478,22 @@ function drawMenu(dt) {
   ctx.save(); ctx.font = `76px ${F_TITLE}`; ctx.textAlign = "center"; ctx.lineWidth = 12; ctx.lineJoin = "round"; ctx.strokeStyle = "#2a0f06";
   ctx.shadowColor = "rgba(255,160,40,.7)"; ctx.shadowBlur = 30 + Math.sin(t * 3) * 10; ctx.strokeText("Firma Tu Parte", tx, ty); ctx.shadowColor = "transparent"; ctx.fillStyle = tg; ctx.fillText("Firma Tu Parte", tx, ty);
   ctx.font = `58px ${F_TITLE}`; ctx.strokeText("de Incidencias", tx, ty + 64); ctx.fillText("de Incidencias", tx, ty + 64); ctx.restore();
+  if (typeof verRibbon === "function") verRibbon(tx, ty + 98, t);
   // tagline
   menu.tagT += dt; if (menu.tagT > 4.2) { menu.tagT = 0; menu.tag = (menu.tag + 1) % MENU_TAGS.length; }
-  const ta = Math.min(1, menu.tagT * 3, (4.2 - menu.tagT) * 3), bw = 560, bx = tx - bw / 2, by = ty + 100;
+  const ta = Math.min(1, menu.tagT * 3, (4.2 - menu.tagT) * 3), bw = 560, bx = tx - bw / 2, by = ty + 118;
   ctx.save(); ctx.globalAlpha = ta; ctx.fillStyle = "rgba(255,250,230,.95)"; rr(bx, by, bw, 62, 14); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#3a200a"; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(bx + 60, by + 62); ctx.lineTo(bx + 40, by + 84); ctx.lineTo(bx + 90, by + 62); ctx.fillStyle = "rgba(255,250,230,.95)"; ctx.fill(); ctx.stroke();
   const tl = wrap(MENU_TAGS[menu.tag], bw - 36, `19px ${F_HAND}`); tl.forEach((l, i) => txt(l, tx, by + 26 + i * 22 - (tl.length - 1) * 8, { size: 21, font: F_HAND, color: "#3a200a", align: "center" })); ctx.restore();
   menuButtons(t, tx);
-  if (typeof avLook === "function") { person(612, 692, 1.25, avLook({ flip: 1, bob: Math.sin(t * 2.2) * 1.2 })); button("avatar", 14, 14, 190, 46, "🧑 Mi avatar", () => { Snd.click(); go("avatar"); }, { size: 20, color: ["#ffb8d8", "#b04a80"] }); }
+  if (typeof avLook === "function") { const cx = 1214, cy = 646, hov = M.x > cx - 46 && M.x < cx + 46 && M.y > cy - 46 && M.y < cy + 46, r = 42 + (hov ? 4 : 0) + Math.sin(t * 3) * 1.5;
+    ctx.save(); ctx.shadowColor = "rgba(255,184,216,.9)"; ctx.shadowBlur = 18 + Math.sin(t * 3) * 8; ctx.fillStyle = "#3a1a50"; ctx.beginPath(); ctx.arc(cx, cy, r + 4, 0, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip(); const bg = ctx.createLinearGradient(0, cy - r, 0, cy + r); bg.addColorStop(0, "#ffb8d8"); bg.addColorStop(1, "#b04a80"); ctx.fillStyle = bg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); person(cx, cy + 106 * 1.9 + 2, 1.9, avLook({ flip: 1, bob: Math.sin(t * 2.2) * 1.2 })); ctx.restore();
+    ctx.strokeStyle = "#fff2cc"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, r + 4, 0, 7); ctx.stroke();
+    txt("👕 Vestidor", cx, cy - r - 12, { size: 17, weight: "bold", align: "center", color: "#ffe9f4", stroke: "#2a0f20", sw: 5 });
+    btns.push({ id: "avatar", x: cx - 48, y: cy - 48, w: 96, h: 96, fn: () => { Snd.click(); go("avatar"); } }); }
   button("full", W - 76, 14, 60, 48, "⛶", () => { Snd.click(); try { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().then(() => { try { screen.orientation.lock("landscape").catch(() => { }); } catch (e) { } }).catch(() => { }); } catch (e) { } }, { size: 26, color: ["#9ab8e8", "#4a68a8"] });
-  txt("Obra de ficción y parodia · nombres, personas y hechos inventados", W / 2, 706, { size: 13, font: F_TYPE, align: "center", color: "rgba(255,255,255,.55)" });
+  txt("Firma Tu Parte de Incidencias · VERSIÓN 2 · Obra de ficción y parodia, nombres y hechos inventados", W / 2, 706, { size: 13, font: F_TYPE, align: "center", color: "rgba(255,255,255,.55)" });
   txt("Ratón / táctil · M = sonido · Enter = entregar · P = pausa", W / 2, 24, { size: 14, font: F_TYPE, align: "center", color: "rgba(255,255,255,.65)" });
 }
 function drawHowto() {
