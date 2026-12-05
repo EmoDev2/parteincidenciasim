@@ -3,6 +3,7 @@
   const VERSION = "2.0", SEEN_KEY = "ftp_trailer_seen_v" + VERSION;
   const PATCH = [
     ["🖱️", "Clicker de farmeo", "Combos, FRENESÍ, modos Examen y Jornada escolar, eventos raros (ratón, fantasma, OVNI…), logros y cursores personalizables."],
+    ["🐾", "12 mascotas desbloqueables", "Gato, perro, búho, dragón, unicornio y Bear… cada una con su poder, su voz y su condición para desbloquearla. Más mejoras bloqueadas y descripciones al pasar el ratón."],
     ["📋", "Sesión de evaluaciones", "Ya puedes abrirla desde el menú cuando quieras, sin esperar a la jornada 5."],
     ["👩", "Madres con nombre y carácter", "44 nombres y 10 estilos (presidenta del AMPA, abogada, abuela, influencer…). Los temas rotan sin repetirse."],
     ["🏫", "Jefatura y llamadas a casa", "Interrogatorios, cargos y llamadas distintas cada vez."],

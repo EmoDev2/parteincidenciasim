@@ -7,7 +7,11 @@ const CK_UP = [
   { id: "sello", name: "Sello de oro", desc: "+4 % golpe crítico (x5)", base: 60, mul: 1.8, max: 10, ic: "🔱" },
   { id: "papel", name: "Papel reciclado", desc: "+10 % a todo lo que ganes", base: 120, mul: 2, max: 10, ic: "♻️" },
   { id: "foto", name: "Fotocopiadora", desc: "Ráfaga de partes cada pocos seg", base: 200, mul: 1.9, max: 10, ic: "🖨️" },
-  { id: "radar", name: "Radar dorado", desc: "Partes dorados más a menudo", base: 150, mul: 1.9, max: 8, ic: "📡" }
+  { id: "radar", name: "Radar dorado", desc: "Partes dorados más a menudo", base: 150, mul: 1.9, max: 8, ic: "📡" },
+  { id: "cafe", name: "Cafetera de la sala de profes", desc: "+0,15 s de ventana de combo por nivel", base: 90, mul: 1.7, max: 8, ic: "☕", lockText: "Alcanza el rango Becario", lock: s => s.rank >= 1 },
+  { id: "ampa", name: "Subvención del AMPA", desc: "+8 % a todo lo que ganes por nivel", base: 400, mul: 2.1, max: 10, ic: "💶", lockText: "Gana 1.500 monedas en total", lock: s => s.total >= 1500 },
+  { id: "hacker", name: "Hacker de Secretaría", desc: "+1,5 monedas / seg por nivel", base: 900, mul: 1.9, max: 15, ic: "💻", lockText: "Consigue un combo x50", lock: s => s.best >= 50 },
+  { id: "sindicato", name: "Sindicato de profes", desc: "Partes dorados valen +15 % y Bear multa menos", base: 1500, mul: 2.3, max: 6, ic: "✊", lockText: "Alcanza el rango Subdirector", lock: s => s.rank >= 3 }
 ];
 const CK_CUR = [
   { id: "flecha", name: "Flecha blanca", ic: "↖", cost: 0, col: ["#ffffff", "#e8f0ff", "#c9d8ff"], desc: "Elegante y limpio" },
@@ -34,19 +38,22 @@ const CK_ACH = [
   ["ups", "Equipado", "Todas las mejoras", s => CK_UP.every(u => (s.lv[u.id] || 0) >= 1)], ["maxed", "¡Al máximo!", "Una mejora a tope", s => CK_UP.some(u => (s.lv[u.id] || 0) >= u.max)],
   ["egg", "🥚 Huevo de pascua", "Secreto de Mallionic", s => s.st.egg >= 1]
 ];
-let CK = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (e) { } const o = { coins: d.coins || 0, total: d.total || 0, clicks: d.clicks || 0, lv: d.lv || {}, best: d.best || 0, crits: d.crits || 0, golds: d.golds || 0, ach: d.ach || {}, examBest: d.examBest || 0, days: d.days || 0, cur: d.cur || "flecha", curOwned: Object.assign({ flecha: 1, mano: 1 }, d.curOwned), trail: [], st: Object.assign({ fires: 0, insp: 0, tels: 0, cafes: 0, ratones: 0, fantasmas: 0, ovnis: 0, egg: 0 }, d.st), mode: d.mode || 0, clockSave: d.clock || 480, dayEarnSave: d.dayEarn || 0, ts: d.ts || 0 };
-  Object.assign(o, { auto: 0, saveT: 0, pop: [], bits: [], rain: [], rings: [], flames: [], bgp: Array.from({ length: 14 }, () => ({ x: rnd(0, 1280), y: rnd(0, 720), v: rnd(10, 40), r: rnd(0, 6), s: rnd(0.4, 0.9) })), sp: null, spT: rnd(12, 20), ban: [], banT: 0, bump: 0, spin: 0, flash: 0, coinPulse: 0, buyFx: {}, shk: 0, combo: 0, comboT: 0, comboPulse: 0, frenzy: 0, fotoT: 0, msg: "", msgT: 0, rank: 0, press: 0, mode: o.mode, showAch: false, showCur: false, eggN: 0, ev: null, evT: rnd(40, 70), clock: o.clockSave, per: "", dayEarn: o.dayEarnSave, exam: "idle", examT: 60, examScore: 0, dark: 0, pen: 0, jam: 0, coffee: 0, rush: 0, comboMax: 1.3, kids: [], rushT: 0, tier: -1, word: null, brk: null, mile: null, conf: [], shards: [], zaps: [], zapT: 0 });
+let CK = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (e) { } const o = { coins: d.coins || 0, total: d.total || 0, clicks: d.clicks || 0, lv: d.lv || {}, best: d.best || 0, crits: d.crits || 0, golds: d.golds || 0, ach: d.ach || {}, examBest: d.examBest || 0, days: d.days || 0, cur: d.cur || "flecha", pets: d.pets || {}, seenUnl: d.seenUnl || {}, curOwned: Object.assign({ flecha: 1, mano: 1 }, d.curOwned), trail: [], st: Object.assign({ fires: 0, insp: 0, tels: 0, cafes: 0, ratones: 0, fantasmas: 0, ovnis: 0, egg: 0 }, d.st), mode: d.mode || 0, clockSave: d.clock || 480, dayEarnSave: d.dayEarn || 0, ts: d.ts || 0 };
+  Object.assign(o, { auto: 0, saveT: 0, pop: [], bits: [], rain: [], rings: [], flames: [], bgp: Array.from({ length: 14 }, () => ({ x: rnd(0, 1280), y: rnd(0, 720), v: rnd(10, 40), r: rnd(0, 6), s: rnd(0.4, 0.9) })), sp: null, spT: rnd(12, 20), ban: [], banT: 0, bump: 0, spin: 0, flash: 0, coinPulse: 0, buyFx: {}, shk: 0, combo: 0, comboT: 0, comboPulse: 0, frenzy: 0, fotoT: 0, msg: "", msgT: 0, rank: 0, press: 0, scroll: 0, showPets: false, tipN: null, petW: [], petT: 0, rabT: 0, mode: o.mode, showAch: false, showCur: false, eggN: 0, ev: null, evT: rnd(40, 70), clock: o.clockSave, per: "", dayEarn: o.dayEarnSave, exam: "idle", examT: 60, examScore: 0, dark: 0, pen: 0, jam: 0, coffee: 0, rush: 0, comboMax: 1.3, kids: [], rushT: 0, tier: -1, word: null, brk: null, mile: null, conf: [], shards: [], zaps: [], zapT: 0 });
   o.rank = CK_RANKS.reduce((r, x, i) => o.total >= x[0] ? i : r, 0); return o; })();
 const ckLv = id => CK.lv[id] || 0;
+const ckPet = id => !!CK.pets[id];
 const ckCost = u => Math.ceil(u.base * Math.pow(u.mul, ckLv(u.id)));
-const ckMult = () => 1 + 0.1 * ckLv("papel");
+const ckMult = () => 1 + 0.1 * ckLv("papel") + 0.08 * ckLv("ampa") + (ckPet("dragon") ? 0.25 : 0);
 const ckComboMult = () => 1 + Math.min(3, Math.floor(CK.combo / 10) * 0.25);
-const ckPerClick = () => (1 + (CK.pen > 0 ? Math.floor(ckLv("tinta") / 2) : ckLv("tinta"))) * ckMult();
+const ckPerClick = () => (1 + (CK.pen > 0 ? Math.floor(ckLv("tinta") / 2) : ckLv("tinta"))) * ckMult() * (ckPet("perro") ? 1.1 : 1);
 const CK_PER = [[480, "Clase", 1], [630, "Recreo", 1.5], [660, "Clase", 1], [780, "Claustro", 0.5], [810, "Clase", 1]];
 const ckPeriod = () => { let r = CK_PER[0]; for (const p of CK_PER) if (CK.clock >= p[0]) r = p; return r; };
 const ckModeMult = () => (CK.mode === 1 ? 2 : 1) * (CK.mode === 2 ? ckPeriod()[2] : 1) * (CK.rush > 0 ? 3 : 1) * (CK.dark > 0 ? 1.5 : 1) * (CK.coffee > 0 ? 1.5 : 1);
-const ckPerSec = () => 0.5 * ckLv("becario") * ckMult();
-function ckSave() { try { localStorage.setItem(CK_KEY, JSON.stringify({ coins: CK.coins, total: CK.total, clicks: CK.clicks, lv: CK.lv, best: CK.best, crits: CK.crits, golds: CK.golds, ach: CK.ach, examBest: CK.examBest, days: CK.days, cur: CK.cur, curOwned: CK.curOwned, st: CK.st, mode: CK.mode, clock: CK.clock, dayEarn: CK.dayEarn, ts: Date.now() })); } catch (e) { } }
+const ckPerSec = () => (0.5 * ckLv("becario") + 1.5 * ckLv("hacker") + (ckPet("gato") ? 1 : 0)) * ckMult() * (ckPet("unicornio") ? 1.5 : 1);
+const ckWindow = () => 1.3 + 0.15 * ckLv("cafe") + (ckPet("buho") ? 0.4 : 0);
+const ckCritP = () => 0.04 * ckLv("sello") + (ckPet("pinguino") ? 0.05 : 0), ckCritM = () => ckPet("bear") ? 8 : 5;
+function ckSave() { try { localStorage.setItem(CK_KEY, JSON.stringify({ coins: CK.coins, total: CK.total, clicks: CK.clicks, lv: CK.lv, best: CK.best, crits: CK.crits, golds: CK.golds, ach: CK.ach, examBest: CK.examBest, days: CK.days, cur: CK.cur, curOwned: CK.curOwned, pets: CK.pets, seenUnl: CK.seenUnl, st: CK.st, mode: CK.mode, clock: CK.clock, dayEarn: CK.dayEarn, ts: Date.now() })); } catch (e) { } }
 function ckBanner(t, s, c) { CK.ban.push({ t, s, c: c || "#ffd75e", age: 0 }); }
 function ckGain(n) {
   CK.coins += n; CK.total += n; CK.dayEarn += n; if (CK.mode === 1 && CK.exam === "run") CK.examScore += n;
@@ -69,13 +76,13 @@ function ckBurst(x, y, k, power, coins) { if (CK.bits.length > 90) k = Math.ceil
 function ckClick(x, y) {
   if (CK.mode === 1 && CK.exam !== "run") { CK.msg = "Pulsa EMPEZAR EXAMEN"; CK.msgT = 1.5; return; }
   if (CK.ev && CK.ev.id === "inspector") { const l = Math.floor(CK.coins * 0.12); CK.coins -= l; CK.combo = 0; CK.shk = 1; Snd.bad(); ckBanner("🕵️ ¡Te ha pillado!", "−" + l + " monedas", "#ff6a5a"); CK.ev = null; CK.evT = rnd(20, 40); return; }
-  CK.combo++; CK.comboT = CK.comboMax = CK.coffee > 0 ? 3 : 1.3; CK.comboPulse = 1; if (CK.combo > CK.best) CK.best = CK.combo;
-  const crit = Math.random() < 0.04 * ckLv("sello"); let n = ckPerClick() * ckComboMult() * ckModeMult() * (CK.frenzy > 0 ? 2 : 1) * (crit ? 5 : 1);
+  CK.combo++; CK.comboT = CK.comboMax = CK.coffee > 0 ? 3 + ckWindow() - 1.3 : ckWindow(); CK.comboPulse = 1; if (CK.combo > CK.best) CK.best = CK.combo;
+  const crit = Math.random() < ckCritP(); let n = ckPerClick() * ckComboMult() * ckModeMult() * (CK.frenzy > 0 ? 2 : 1) * (crit ? ckCritM() : 1) * (ckPet("raton") && Math.random() < 0.03 ? 2 : 1);
   ckGain(n); CK.clicks++; CK.bump = 1; CK.press = 1; if (crit) CK.crits++;
   ckNote(CK.combo, crit); if (crit) { Snd.ok(); Snd.stamp(); }
   if (CK.combo % 10 === 0) { Snd.ding(); CK.rings.push({ x: 330, y: 240, t: 0, c: "#ffb84a" }); CK.rings.push({ x: 330, y: 410, t: 0, c: "#fff" }); CK.shk = Math.max(CK.shk, 0.6); ckBurst(330, 300, 30, 700, 0.5); CK.mile = { t: 0, s: "x" + ckComboMult().toFixed(2) }; }
   const ti = ckTier(); if (ti > (CK.tier === undefined ? -1 : CK.tier)) { CK.tier = ti; ckTierUp(ti); } CK.tier = ti;
-  if (CK.combo === 50 && CK.frenzy <= 0) { CK.frenzy = 8; ckBanner("🔥 ¡¡FRENESÍ!! 🔥", "x2 monedas durante 8 s", "#ff7a3a"); Snd.fanfare(); CK.flash = 1; CK.shk = 1; }
+  if (CK.combo === 50 && CK.frenzy <= 0) { CK.frenzyMax = CK.frenzy = 8 + (ckPet("panda") ? 3 : 0); ckBanner("🔥 ¡¡FRENESÍ!! 🔥", "x2 monedas durante " + CK.frenzy + " s", "#ff7a3a"); Snd.fanfare(); CK.flash = 1; CK.shk = 1; }
   const hue = (CK.combo * 9) % 360;
   CK.pop.push({ x: x + rnd(-25, 25), y, t: 0, s: (crit ? "¡CRÍTICO x5! +" : "+") + (Math.round(n * 10) / 10), crit, col: crit ? "#ff7a3a" : CK.combo >= 20 ? `hsl(${hue},95%,65%)` : "#ffd75e" });
   if (CK.pop.length > 12) CK.pop.shift();
@@ -86,8 +93,8 @@ function ckClick(x, y) {
   CK.shk = Math.max(CK.shk, Math.min(0.5, CK.combo / 150)); ckAch();
 }
 function ckBuy(u) {
-  const c = ckCost(u); if (ckLv(u.id) >= u.max) return; if (CK.coins < c) { Snd.bad(); CK.msg = "Te faltan monedas"; CK.msgT = 1.5; return; }
-  CK.coins -= c; CK.lv[u.id] = ckLv(u.id) + 1; Snd.coin(); Snd.tone(660, 0.1, "square", 0.08, 0, 0.05); Snd.tone(990, 0.15, "square", 0.08, 0, 0.12); ckSave(); CK.buyFx[u.id] = 1; ckBanner(u.ic + " " + u.name, "nivel " + CK.lv[u.id], "#7ad46a");
+  const c = ckCost(u); if (ckLv(u.id) >= u.max) return; if (CK.coins < c) { ckSfx.denied(); CK.msg = "Te faltan monedas"; CK.msgT = 1.5; return; }
+  CK.coins -= c; CK.lv[u.id] = ckLv(u.id) + 1; ckSfx.buy(); ckSave(); CK.buyFx[u.id] = 1; ckBanner(u.ic + " " + u.name, "nivel " + CK.lv[u.id], "#7ad46a");
 }
 function ckSpawn() {
   const bear = CK.total > 300 && Math.random() < 0.38; CK.sp = { kind: bear ? "bear" : "gold", x: -50, y: rnd(190, 480), ph: rnd(0, 6), t: 0, v: rnd(130, 190) };
@@ -95,9 +102,9 @@ function ckSpawn() {
 }
 function ckSpecial() {
   const s = CK.sp; if (!s) return; const x = M.x, y = M.y;
-  if (s.kind === "gold") { const n = Math.max(25, ckPerClick() * 20 + CK.coins * 0.03) * (CK.frenzy > 0 ? 2 : 1); ckGain(n); CK.golds++; Snd.ok(); Snd.coin(); Snd.fanfare(); ckBanner("⭐ ¡PARTE DORADO! ⭐", "+" + Math.floor(n) + " monedas", "#ffd75e"); ckBurst(x, y, 60, 800, 0.9); CK.flash = 1; CK.shk = 0.8; CK.rings.push({ x, y, t: 0, c: "#ffd75e" }); ckAch(); }
-  else { const l = Math.floor(CK.coins * 0.08); CK.coins -= l; Snd.bad(); Snd.scream && Snd.scream(); ckBanner("🐻 ¡Bear te multa!", "−" + l + " monedas", "#ff6a5a"); CK.shk = 1; CK.combo = 0; ckBurst(x, y, 24, 500, 0); }
-  CK.sp = null; CK.spT = Math.max(6, rnd(14, 24) - ckLv("radar") * 2);
+  if (s.kind === "gold") { const n = Math.max(25, ckPerClick() * 20 + CK.coins * 0.03) * (CK.frenzy > 0 ? 2 : 1) * (1 + 0.15 * ckLv("sindicato")); ckGain(n); CK.golds++; Snd.ok(); Snd.coin(); Snd.fanfare(); ckBanner("⭐ ¡PARTE DORADO! ⭐", "+" + Math.floor(n) + " monedas", "#ffd75e"); ckBurst(x, y, 60, 800, 0.9); CK.flash = 1; CK.shk = 0.8; CK.rings.push({ x, y, t: 0, c: "#ffd75e" }); ckAch(); }
+  else { const l = Math.floor(CK.coins * 0.08 * (1 - 0.12 * ckLv("sindicato"))); CK.coins -= l; Snd.bad(); Snd.scream && Snd.scream(); ckBanner("🐻 ¡Bear te multa!", "−" + l + " monedas", "#ff6a5a"); CK.shk = 1; CK.combo = 0; ckBurst(x, y, 24, 500, 0); }
+  CK.sp = null; CK.spT = Math.max(5, (rnd(14, 24) - ckLv("radar") * 2) * (ckPet("zorro") ? 0.8 : 1));
 }
 function ckEvInterval() { return CK.mode === 2 ? rnd(14, 28) : rnd(45, 80); }
 function ckEvSpawn() {
@@ -192,6 +199,8 @@ function ckFrame(dt) {
   txt("+" + (Math.round(ckPerClick() * ckComboMult() * 10) / 10) + "/clic · +" + (Math.round(ckPerSec() * 10) / 10) + "/seg · récord combo " + CK.best, 40, 182, { size: 14, font: F_TYPE, color: "#c9a870" });
   btns.push({ id: "ckegg", x: 40, y: 20, w: 330, h: 44, fn: () => { CK.eggN++; Snd.tone(400 + CK.eggN * 80, 0.1, "square", 0.1); if (CK.eggN >= 7 && !CK.st.egg) { CK.st.egg = 1; ckGain(500); ckBanner("🥚 SECRETO", "Mallionic Inc. te patrocina: +500", "#c49aff"); ckAch(); } } });
   button("ckcur", 486, 104, 64, 40, (CK_CUR.find(c => c.id === CK.cur) || CK_CUR[0]).ic, () => { Snd.click(); CK.showCur = true; }, { size: 22, color: ["#9fe0b0", "#3a8a5a"] });
+  button("ckpet", 416, 104, 64, 40, "🐾", () => { Snd.click(); CK.showPets = true; }, { size: 22, color: ["#ffb8d8", "#b04a80"] }); ckTip(416, 104, 64, 40, "🐾 Mascotas", ["Compañeros con poderes.", "Algunos están bloqueados:", "¡cumple su condición para desbloquearlos!", Object.keys(CK.pets).length + " / " + CK_PETS.length + " conseguidas"], 3);
+  ckTip(486, 104, 64, 40, "🎨 Cursores", ["Cambia el estilo de tu cursor."], 5); ckTip(556, 104, 64, 40, "🏆 Logros", [Object.keys(CK.ach).length + " de " + CK_ACH.length + " conseguidos"], 7);
   button("ckach", 556, 104, 64, 40, "🏆", () => { Snd.click(); CK.showAch = true; }, { size: 22, color: ["#ffd75e", "#c08a1a"] });
   txt(Object.keys(CK.ach).length + "/" + CK_ACH.length, 588, 160, { size: 13, font: F_TYPE, align: "center", color: "#ffd98a" });
   // info de modo
@@ -232,20 +241,26 @@ function ckFrame(dt) {
   txt("¡Haz clic en el parte!  Clics seguidos = combo", cx, 668, { size: 20, align: "center", color: "#fff2b0", stroke: "#2a0f06", sw: 5 });
   // mejoras
   const x0 = 640; txt("Mejoras", x0, 40, { size: 26, weight: "bold", color: "#ffd98a" });
+  { const maxS = Math.max(0, CK_UP.length * 100 - 600); CK.scroll = Math.max(0, Math.min(maxS, CK.scroll || 0)); ctx.save(); ctx.beginPath(); ctx.rect(x0 - 6, 46, 620, 612); ctx.clip();
   CK_UP.forEach((u, i) => {
-    const y = 52 + i * 100, lv = ckLv(u.id), maxed = lv >= u.max, c = ckCost(u), can = !maxed && CK.coins >= c;
-    ctx.fillStyle = can ? "rgba(160,255,150,.16)" : "rgba(255,240,200,.09)"; rr(x0, y, 600, 90, 14); ctx.fill();
+    const y = 52 + i * 100 - CK.scroll, lv = ckLv(u.id), maxed = lv >= u.max, c = ckCost(u), locked = u.lock && !u.lock(CK), can = !locked && !maxed && CK.coins >= c, vis = y > 44 && y + 90 < 660;
+    if (y < -100 || y > 700) return;
+    ctx.fillStyle = locked ? "rgba(0,0,0,.35)" : can ? "rgba(160,255,150,.16)" : "rgba(255,240,200,.09)"; rr(x0, y, 600, 90, 14); ctx.fill();
     if (can) { ctx.strokeStyle = `rgba(160,255,150,${0.35 + 0.25 * Math.sin(now * 6)})`; ctx.lineWidth = 3; rr(x0, y, 600, 90, 14); ctx.stroke(); }
     const bf = CK.buyFx[u.id] || 0; if (bf > 0) { CK.buyFx[u.id] = Math.max(0, bf - dt * 2.5); ctx.fillStyle = `rgba(122,212,106,${bf * 0.5})`; rr(x0, y, 600, 90, 14); ctx.fill(); }
-    txt(u.ic, x0 + 38, y + 56, { size: 38, align: "center" });
-    txt(u.name + "  (nv " + lv + ")", x0 + 76, y + 36, { size: 21, weight: "bold", color: "#fff2b0" });
-    txt(u.desc, x0 + 76, y + 64, { size: 15, font: F_TYPE, color: "#c9a870" });
-    button("ckup" + u.id, x0 + 440, y + 15, 145, 60, maxed ? "MAX" : c + " €", () => ckBuy(u), { size: 24, disabled: !can, color: ["#7ad46a", "#2f8a2a"] });
+    ctx.globalAlpha = locked ? 0.45 : 1; txt(locked ? "🔒" : u.ic, x0 + 38, y + 56, { size: 38, align: "center" });
+    txt(locked ? "???  " + u.name : u.name + "  (nv " + lv + ")", x0 + 76, y + 36, { size: 21, weight: "bold", color: "#fff2b0" });
+    txt(locked ? u.lockText : u.desc, x0 + 76, y + 64, { size: 15, font: F_TYPE, color: locked ? "#ff9a8a" : "#c9a870" }); ctx.globalAlpha = 1;
+    if (vis) { button("ckup" + u.id, x0 + 440, y + 15, 145, 60, locked ? "🔒" : maxed ? "MAX" : c + " €", () => ckBuy(u), { size: 24, disabled: !can, color: ["#7ad46a", "#2f8a2a"] });
+      ckTip(x0, y, 430, 90, locked ? "🔒 " + u.name : u.ic + " " + u.name, locked ? ["Bloqueado.", "Para desbloquearlo: " + u.lockText] : [u.desc, "Nivel " + lv + " de " + u.max, maxed ? "¡Nivel máximo!" : "Siguiente nivel: " + c + " monedas", can ? "Pulsa el botón verde para comprarlo" : "Te faltan " + Math.max(0, Math.ceil(c - CK.coins)) + " monedas"], i + 1); }
   });
+  ctx.restore(); if (maxS > 0) { ctx.fillStyle = "rgba(255,255,255,.12)"; rr(x0 + 604, 52, 6, 596, 3); ctx.fill(); ctx.fillStyle = "#ffd98a"; rr(x0 + 604, 52 + 596 * CK.scroll / (maxS + 600), 6, 596 * 600 / (maxS + 600), 3); ctx.fill(); txt("🖱 rueda para ver más", x0 + 300, 672, { size: 13, font: F_TYPE, align: "center", color: "rgba(255,217,138,.7)" }); } }
   if (CK.msgT > 0) txt(CK.msg, x0 + 300, 668, { size: 18, align: "center", color: "#ff9a8a" });
   button("ckmode", 230, 662, 200, 44, ["Modo: Libre", "Modo: Examen", "Modo: Jornada"][CK.mode], () => ckSetMode((CK.mode + 1) % 3), { size: 18, color: ["#c49aff", "#6a3aa8"] });
   if (CK.mode === 1 && CK.exam !== "run") button("ckexam", 440, 662, 180, 44, CK.exam === "done" ? "↻ Repetir" : "▶ EMPEZAR", () => { CK.exam = "run"; CK.examT = 60; CK.examScore = 0; CK.combo = 0; Snd.bell(); ckBanner("📝 ¡Empieza el examen!", "60 segundos", "#ffd75e"); }, { size: 18, color: ["#7ad46a", "#2f8a2a"] });
   button("ckback", 40, 662, 180, 44, "◀ Menú", () => { Snd.click(); ckSave(); if (typeof cv !== "undefined") cv.style.cursor = ""; go("menu", () => Snd.music("menu")); }, { size: 20, color: ["#9ab8e8", "#4a68a8"] });
+  ckPetsDraw(dt);
+  if (CK.showPets) ckPetsPanel(dt);
   if (CK.showCur) {
     btns.push({ id: "ckblock2", x: 0, y: 0, w: W, h: H, fn: () => { } }); ctx.fillStyle = "rgba(10,4,2,.95)"; rr(140, 40, 1000, 640, 20); ctx.fill(); ctx.strokeStyle = "#9fe0b0"; ctx.lineWidth = 4; ctx.stroke();
     txt("🎨 Personalizar cursor", W / 2, 96, { size: 34, weight: "bold", align: "center", color: "#9fe0b0" }); txt("Monedas: " + Math.floor(CK.coins), W / 2, 128, { size: 18, align: "center", font: F_TYPE, color: "#ffd75e" });
@@ -265,6 +280,7 @@ function ckFrame(dt) {
     CK.trail.forEach((t, i) => { ctx.globalAlpha = i / CK.trail.length * 0.4; ctx.fillStyle = cu.col[i % cu.col.length]; ctx.beginPath(); ctx.arc(t.x, t.y, 2 + i * 0.7, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
     if (cu.id === "flecha") ckArrow(M.x, M.y, 1 - CK.press * 0.2); else { ctx.save(); ctx.translate(M.x, M.y); ctx.rotate(-0.25 + CK.press * (cu.id === "martillo" ? -0.9 : 0.3)); const sc = 1 - CK.press * 0.25 + (M.down ? -0.1 : 0); ctx.scale(sc, sc); txt(cu.ic, 0, 10, { size: 34, align: "center" }); ctx.restore(); }
     if (cu.id !== "flecha") { ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2a0f06"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(M.x, M.y, 3, 0, 7); ctx.fill(); ctx.stroke(); } }
+  ckTipDraw();
   // banners
   if (CK.ban.length) { const b = CK.ban[0]; b.age += dt; const dur = b.dur || 2.2, k = Math.min(1, b.age * 5, (dur - b.age) * 5); ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.translate(W / 2, 90 - (1 - Math.max(0, k)) * 40); ctx.scale(0.8 + 0.2 * Math.max(0, k), 0.8 + 0.2 * Math.max(0, k));
     if (b.big) { ctx.scale(1.25, 1.25); const gl = ctx.createRadialGradient(0, 0, 10, 0, 0, 300); gl.addColorStop(0, `rgba(255,215,90,${0.5 + 0.2 * Math.sin(now * 10)})`); gl.addColorStop(1, "rgba(255,215,90,0)"); ctx.fillStyle = gl; ctx.fillRect(-320, -120, 640, 240); }
@@ -325,7 +341,7 @@ function ckDrawCombo(cx, fr, dt) {
   // nombre del tier + multiplicador
   if (ti >= 0) txt(CK_TIERS[ti][1] + "  ·  x" + ckComboMult().toFixed(2), cx, 262 + Math.sin(now * 5) * 2, { size: 17, weight: "bold", align: "center", color: col, stroke: "#2a0f06", sw: 5 });
   // barra segmentada
-  const segs = 12, bw = 240 / segs, fill = fr ? CK.frenzy / 8 : CK.comboT / CK.comboMax, low = !fr && CK.comboT < 0.4;
+  const segs = 12, bw = 240 / segs, fill = fr ? CK.frenzy / (CK.frenzyMax || 8) : CK.comboT / CK.comboMax, low = !fr && CK.comboT < 0.4;
   for (let i = 0; i < segs; i++) { const on = (i + 1) / segs <= fill + 0.001; ctx.fillStyle = on ? (fr ? "#ff7a3a" : low ? (Math.sin(now * 40) > 0 ? "#ff6a5a" : "#7a2a22") : `hsl(${100 - i * 4},80%,55%)`) : "rgba(0,0,0,.5)"; rr(cx - 120 + i * bw + 1, 272, bw - 3, 11, 3); ctx.fill(); }
   const nx = CK_TIERS.find(t => t[0] > CK.combo); if (nx && !fr) txt("siguiente: " + nx[1] + " en " + (nx[0] - CK.combo), cx, 300, { size: 12, font: F_TYPE, align: "center", color: "rgba(255,242,176,.75)" });
   if (fr) txt("🔥 FRENESÍ x2 🔥", cx, 306, { size: 22, weight: "bold", align: "center", color: "#ffb84a", stroke: "#2a0f06", sw: 5 });
@@ -338,3 +354,78 @@ function ckArrow(x, y, k) {
   ctx.translate(1.5, 2); ctx.fillStyle = "rgba(0,0,0,.28)"; path(); ctx.fill(); ctx.translate(-1.5, -2);
   path(); ctx.lineJoin = "round"; ctx.lineWidth = 3; ctx.strokeStyle = "#1a1a24"; ctx.stroke(); const g = ctx.createLinearGradient(0, 0, 0, 26); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#d8e4ff"); ctx.fillStyle = g; ctx.fill(); ctx.restore();
 }
+
+/* ====== MASCOTAS, DESBLOQUEOS, TOOLTIPS (hover) Y BANCO DE SONIDOS ====== */
+const CK_PETS = [
+  { id: "gato", ic: "🐱", name: "Gato de Jefatura", cost: 80, desc: "+1 moneda por segundo.", lockText: "Gana 50 monedas en total", lock: s => s.total >= 50, snd: "meow", say: ["¡Miau!", "Prrr…", "Ñam"] },
+  { id: "perro", ic: "🐶", name: "Perro del conserje", cost: 200, desc: "+10 % a las monedas por clic.", lockText: "Haz 100 clics", lock: s => s.clicks >= 100, snd: "bark", say: ["¡Guau!", "¡Guau guau!", "(mueve la cola)"] },
+  { id: "raton", ic: "🐭", name: "Ratón de biblioteca", cost: 300, desc: "3 % de probabilidad de que un clic valga el doble.", lockText: "Gana 300 monedas en total", lock: s => s.total >= 300, snd: "squeak", say: ["¡Iiik!", "Queso…", "*roe un parte*"] },
+  { id: "buho", ic: "🦉", name: "Búho vigilante", cost: 600, desc: "El combo dura 0,4 s más.", lockText: "Alcanza el rango Becario", lock: s => s.rank >= 1, snd: "hoot", say: ["¡Uuuh!", "Todo lo veo.", "Silencio en clase"] },
+  { id: "conejo", ic: "🐰", name: "Conejo fotocopiador", cost: 900, desc: "Cada 15 s lanza una ráfaga de partes y monedas.", lockText: "Consigue el logro «100 clics»", lock: s => !!s.ach.c100, snd: "squeak", say: ["¡Plof!", "Copia, copia…", "Saltito"] },
+  { id: "loro", ic: "🦜", name: "Loro repetidor", cost: 1200, desc: "10 % de probabilidad de repetir tu clic.", lockText: "Consigue un combo x25", lock: s => s.best >= 25, snd: "chirp", say: ["¡Parte! ¡Parte!", "¡Firma, firma!", "Rawk"] },
+  { id: "zorro", ic: "🦊", name: "Zorro astuto", cost: 2000, desc: "Los partes dorados aparecen antes.", lockText: "Alcanza el rango Profe interino", lock: s => s.rank >= 2, snd: "bark", say: ["Jejeje…", "Huelo oro", "Psst"] },
+  { id: "panda", ic: "🐼", name: "Panda zen", cost: 3500, desc: "El frenesí dura 3 s más.", lockText: "Consigue un combo x50", lock: s => s.best >= 50, snd: "hoot", say: ["Ommm…", "Mmm, bambú", "Calma"] },
+  { id: "pinguino", ic: "🐧", name: "Pingüino ejecutivo", cost: 5000, desc: "+5 % de golpe crítico.", lockText: "Alcanza el rango Jefe de estudios", lock: s => s.rank >= 3, snd: "chirp", say: ["Noot noot", "Reunión a las 9", "*aplaude con las aletas*"] },
+  { id: "dragon", ic: "🐉", name: "Dragón del claustro", cost: 12000, desc: "+25 % a todo lo que ganes.", lockText: "Alcanza el rango Director", lock: s => s.rank >= 5, snd: "roar", say: ["¡ROAAAR!", "Fuego a los partes", "Grrr"] },
+  { id: "unicornio", ic: "🦄", name: "Unicornio del AMPA", cost: 25000, desc: "x1,5 a los ingresos pasivos.", lockText: "Consigue «Una semana» (7 jornadas)", lock: s => s.days >= 7 || !!s.ach.day7, snd: "chirp", say: ["✨", "Brillitos", "¡Magia!"] },
+  { id: "bear", ic: "🐻", name: "Bear el Jefazo", cost: 50000, desc: "Los críticos valen x8 en vez de x5.", lockText: "Rango Ministro del Parte y combo x100", lock: s => s.rank >= 7 && s.best >= 100, snd: "roar", say: ["Otro parte…", "¡Bear manda!", "Grrr… ¡firmad!"] }
+];
+const ckClampN = (x, a, b) => Math.max(a, Math.min(b, x));
+/* ---- sonidos: generadores paramétricos (cada llamada suena distinta → miles de variantes) ---- */
+const ckSfx = {
+  sc: [0, 2, 4, 7, 9, 12, 14, 16], pr: (r, k) => r * Math.pow(2, k / 12),
+  jingle(n = 5, up = true) { const root = rnd(260, 440), wf = pick(["sine", "triangle", "square"]), sw = pick([[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 4, 7, 11, 14]]); for (let i = 0; i < n; i++) { const k = sw[(up ? i : n - i) % sw.length] + (i >= sw.length ? 12 : 0), f = root * Math.pow(2, k / 12); Snd.tone(f, 0.22, wf, 0.09, 0, i * 0.075); Snd.tone(f * 2, 0.16, "sine", 0.04, 0, i * 0.075 + 0.01); } },
+  hover(i = 0) { const f = 420 + (i % 8) * 55 + rnd(-8, 8); Snd.tone(f, 0.05, "sine", 0.05); Snd.tone(f * 1.5, 0.05, "sine", 0.025, 0, 0.02); },
+  meow() { const r = rnd(0.9, 1.15); Snd.tone(520 * r, 0.12, "triangle", 0.12, 380 * r); Snd.tone(900 * r, 0.3, "triangle", 0.1, -520 * r, 0.1); },
+  bark() { const r = rnd(0.85, 1.2); for (let i = 0; i < (Math.random() < 0.5 ? 1 : 2); i++) { Snd.noise(0.07, 900, 1, 0.12, "bandpass", 0, i * 0.18); Snd.tone(240 * r, 0.12, "sawtooth", 0.16, -110, i * 0.18); } },
+  squeak() { const r = rnd(0.9, 1.3); for (let i = 0; i < 2 + (Math.random() * 2 | 0); i++) Snd.tone(1900 * r, 0.05, "square", 0.05, 700, i * 0.07); },
+  hoot() { const r = rnd(0.9, 1.1); Snd.tone(340 * r, 0.3, "sine", 0.13, -40); Snd.tone(300 * r, 0.42, "sine", 0.13, -30, 0.36); },
+  chirp() { for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) Snd.tone(rnd(1200, 2600), 0.07, "sine", 0.07, rnd(-600, 900), i * 0.08); },
+  roar() { Snd.noise(0.7, 500, 0.7, 0.2, "lowpass", -250); Snd.tone(85, 0.7, "sawtooth", 0.2, -35); Snd.tone(130, 0.5, "square", 0.08, -60, 0.05); },
+  unlock() { this.jingle(7, true); Snd.tone(1568, 0.5, "sine", 0.08, 0, 0.5); Snd.ding(); },
+  buy() { this.jingle(3 + (Math.random() * 3 | 0), true); Snd.coin(); },
+  denied() { Snd.tone(220, 0.12, "square", 0.1, -60); Snd.tone(170, 0.18, "square", 0.1, -60, 0.1); },
+  pet(kind) { (this[kind] || this.chirp).call(this); }
+};
+/* ---- tooltips ---- */
+function ckTip(x, y, w, h, title, lines, id) {
+  if (M.x >= x && M.x <= x + w && M.y >= y && M.y <= y + h) { CK.tipN = { x, y, w, h, title, lines }; if (CK.tipId !== title) { CK.tipId = title; ckSfx.hover(id || 0); } }
+}
+function ckTipDraw() {
+  const t = CK.tipN; if (!t) { CK.tipId = null; return; } CK.tipN = null;
+  ctx.save(); const fl = `15px ${F_TYPE}`; ctx.font = `bold 18px ${F_UI}`; let tw = ctx.measureText(t.title).width; ctx.font = fl;
+  const lines = []; for (const l of t.lines) { const words = l.split(" "); let cur = ""; for (const wd of words) { const nx = cur ? cur + " " + wd : wd; if (ctx.measureText(nx).width > 330 && cur) { lines.push(cur); cur = wd; } else cur = nx; } lines.push(cur); }
+  for (const l of lines) tw = Math.max(tw, ctx.measureText(l).width); tw = Math.min(380, tw) + 28; const th = 40 + lines.length * 20;
+  let tx = ckClampN(t.x + t.w / 2 - tw / 2, 6, W - tw - 6), ty = t.y - th - 10; if (ty < 6) ty = t.y + t.h + 10; ty = ckClampN(ty, 6, H - th - 6);
+  ctx.fillStyle = "rgba(20,8,4,.96)"; rr(tx, ty, tw, th, 12); ctx.fill(); ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2; ctx.stroke();
+  txt(t.title, tx + 14, ty + 27, { size: 18, weight: "bold", color: "#ffd98a" }); lines.forEach((l, i) => txt(l, tx + 14, ty + 50 + i * 20, { size: 15, font: F_TYPE, color: "#fff2c8" })); ctx.restore();
+}
+/* ---- mascotas ---- */
+function ckPetsDraw(dt) {
+  const own = CK_PETS.filter(p => ckPet(p.id));
+  while (CK.petW.length < own.length) { const p = own[CK.petW.length]; CK.petW.push({ id: p.id, x: rnd(60, 580), dir: Math.random() < 0.5 ? 1 : -1, v: rnd(18, 42), ph: rnd(0, 6), say: "", sayT: 0, nextT: rnd(4, 12), jump: 0 }); }
+  own.forEach((p, i) => { const w = CK.petW[i]; if (!w) return; w.x += w.dir * w.v * dt; w.ph += dt * 6; if (w.x > 590) w.dir = -1; if (w.x < 50) w.dir = 1; w.jump = Math.max(0, w.jump - dt * 3);
+    w.nextT -= dt; if (w.nextT <= 0) { w.nextT = rnd(7, 18); w.say = pick(p.say); w.sayT = 2.4; w.jump = 1; ckSfx.pet(p.snd); }
+    const y = 592 - Math.abs(Math.sin(w.ph)) * 6 - Math.sin(w.jump * 3.14) * 24; ctx.save(); ctx.translate(w.x, y); if (w.dir < 0) ctx.scale(-1, 1); ctx.font = "34px sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.ic, 0, 0); ctx.restore();
+    if (w.sayT > 0) { w.sayT -= dt; ctx.globalAlpha = Math.min(1, w.sayT * 2); const tw = Math.max(50, w.say.length * 9 + 18); ctx.fillStyle = "#fffdf0"; rr(w.x - tw / 2, y - 62, tw, 26, 8); ctx.fill(); ctx.strokeStyle = "#3a200a"; ctx.lineWidth = 2; ctx.stroke(); txt(w.say, w.x, y - 43, { size: 14, align: "center", color: "#2a1505", font: F_HAND }); ctx.globalAlpha = 1; }
+    ckTip(w.x - 22, y - 34, 44, 44, p.ic + " " + p.name, [p.desc], i + 2);
+  });
+  // conejo fotocopiador
+  if (ckPet("conejo")) { CK.rabT += dt; if (CK.rabT > 15) { CK.rabT = 0; const n = ckPerClick() * 12; ckGain(n); CK.pop.push({ x: 330, y: 300, t: 0, s: "🐰 +" + Math.floor(n), crit: true, col: "#ffb8d8" }); for (let i = 0; i < 8; i++) CK.rain.push({ x: rnd(60, 600), y: -40 - i * 20, v: rnd(400, 600), r: rnd(-0.5, 0.5), vr: rnd(-5, 5), tx: 330 }); ckSfx.squeak(); ckSfx.jingle(4); } }
+  // avisos de desbloqueo (una vez)
+  CK.unT = (CK.unT || 0) + dt; if (CK.unT > 0.7) { CK.unT = 0; for (const p of CK_PETS) if (p.lock(CK) && !CK.seenUnl[p.id] && !ckPet(p.id)) { CK.seenUnl[p.id] = 1; ckBanner("🔓 Mascota desbloqueada", p.ic + " " + p.name, "#ffb8d8"); ckSfx.unlock(); ckSave(); break; }
+    for (const u of CK_UP) if (u.lock && u.lock(CK) && !CK.seenUnl["u_" + u.id]) { CK.seenUnl["u_" + u.id] = 1; ckBanner("🔓 Mejora desbloqueada", u.ic + " " + u.name, "#7ad46a"); ckSfx.unlock(); ckSave(); break; } }
+}
+function ckPetsPanel(dt) {
+  btns.push({ id: "ckblock3", x: 0, y: 0, w: W, h: H, fn: () => { } }); ctx.fillStyle = "rgba(10,4,2,.95)"; rr(90, 36, 1100, 650, 20); ctx.fill(); ctx.strokeStyle = "#ffb8d8"; ctx.lineWidth = 4; ctx.stroke();
+  txt("🐾 Mascotas  " + Object.keys(CK.pets).length + "/" + CK_PETS.length, W / 2, 92, { size: 34, weight: "bold", align: "center", color: "#ffb8d8" }); txt("Monedas: " + Math.floor(CK.coins) + "  ·  pasa el ratón por encima para ver detalles", W / 2, 122, { size: 16, align: "center", font: F_TYPE, color: "#ffd75e" });
+  CK_PETS.forEach((p, i) => { const col = i % 4, row = Math.floor(i / 4), x = 120 + col * 265, y = 142 + row * 168, own = ckPet(p.id), locked = !p.lock(CK) && !own, can = !own && !locked && CK.coins >= p.cost;
+    ctx.fillStyle = own ? "rgba(122,212,106,.2)" : locked ? "rgba(0,0,0,.4)" : "rgba(255,255,255,.08)"; rr(x, y, 245, 152, 14); ctx.fill(); if (own) { ctx.strokeStyle = "#7ad46a"; ctx.lineWidth = 3; rr(x, y, 245, 152, 14); ctx.stroke(); }
+    ctx.globalAlpha = locked ? 0.4 : 1; txt(locked ? "🔒" : p.ic, x + 122, y + 56 + Math.sin(now * 3 + i) * (own ? 4 : 0), { size: 46, align: "center" }); txt(locked ? "???" : p.name, x + 122, y + 84, { size: 16, weight: "bold", align: "center", color: "#fff2b0" }); ctx.globalAlpha = 1;
+    button("ckpt" + p.id, x + 35, y + 98, 175, 42, own ? "✔ Tuya" : locked ? "🔒 Bloqueada" : p.cost + " €", () => { if (can) { CK.coins -= p.cost; CK.pets[p.id] = 1; ckSfx.unlock(); ckSfx.pet(p.snd); ckBanner(p.ic + " " + p.name, "¡Nueva mascota!", "#ffb8d8"); ckSave(); } else { ckSfx.denied(); CK.msg = locked ? "Mascota bloqueada" : "Te faltan monedas"; CK.msgT = 1.5; } }, { size: 18, disabled: own, color: own ? ["#7ad46a", "#2f8a2a"] : can ? ["#ffd75e", "#c08a1a"] : ["#8a8a8a", "#5a5a5a"] });
+    ckTip(x, y, 245, 152, locked ? "🔒 Mascota bloqueada" : p.ic + " " + p.name, locked ? ["Para desbloquearla:", p.lockText] : [p.desc, own ? "Ya la tienes: te acompaña por la pantalla." : "Cuesta " + p.cost + " monedas."], i + 1); });
+  if (CK.msgT > 0) txt(CK.msg, W / 2, 664, { size: 18, align: "center", color: "#ff9a8a" });
+  button("ckpetx", W / 2 - 90, 640, 180, 40, "Cerrar", () => { Snd.click(); CK.showPets = false; }, { size: 20, color: ["#ff9a8a", "#b0402a"] });
+}
+// rueda del ratón para la lista de mejoras
+addEventListener("wheel", e => { if (typeof scene === "undefined" || scene !== "clicker" || CK.showPets || CK.showCur || CK.showAch) return; if (M.x > 630) { CK.scroll = (CK.scroll || 0) + e.deltaY * 0.6; e.preventDefault(); } }, { passive: false });
