@@ -24,11 +24,7 @@ function drawWarning(dt) {
   ctx.fillStyle = "#050204"; ctx.fillRect(-20, -20, W + 40, H + 40);
   const vg = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 640); vg.addColorStop(0, `rgba(70,6,10,${0.38 * a})`); vg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   const fl = Math.random() < 0.03 ? 0.6 : 1; ctx.globalAlpha = a * fl; const jx = Math.random() < 0.04 ? rnd(-3, 3) : 0;
-  txt("⚠  ADVERTENCIA  ⚠", W / 2 + jx, 138, { size: 48, font: F_TITLE, align: "center", color: "#b01818", stroke: "#1a0204", sw: 8 });
-  ctx.strokeStyle = "rgba(176,24,24,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W / 2 - 320, 164); ctx.lineTo(W / 2 + 320, 164); ctx.stroke();
-  const lines = wrap(WARN_TEXT, 860, `22px ${F_UI}`); lines.forEach((l, i) => { const la = Math.max(0, Math.min(1, (t - 1.2 - i * 0.32) / 1.6)) * (t > WARN.IN + WARN.HOLD ? a : 1); ctx.globalAlpha = la * fl; txt(l, W / 2 + jx, 214 + i * 36, { size: 22, align: "center", color: "#cfc4c4" }); });
   ctx.globalAlpha = 1;
-  if (t > 4 && !WARN.skip && t < WARN.IN + WARN.HOLD) txt("pulsa para continuar", W / 2, 690, { size: 15, font: F_TYPE, align: "center", color: `rgba(200,180,180,${0.35 + 0.2 * Math.sin(t * 3)})` });
   ctx.fillStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.04})`; for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
   if (t >= total) { warnStop(0.6); scene = "black"; BLACK.t = 0; }
 }
