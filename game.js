@@ -465,8 +465,6 @@ function drawMenu(dt) {
   if (IM.loading) {
     const z = 1.02 + 0.015 * Math.sin(t * 0.4), ox = Math.sin(t * 0.35) * 8;
     ctx.save(); ctx.translate(W / 2 + ox, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); ctx.drawImage(IM.loading, 0, 0, W, H);
-    const mg = ctx.createRadialGradient(1100, 190, 20, 1100, 190, 150 + Math.sin(t * 2) * 14); mg.addColorStop(0, "rgba(255,240,200,.35)"); mg.addColorStop(1, "rgba(255,240,200,0)"); ctx.fillStyle = mg; ctx.fillRect(900, 0, 380, 400);
-    [[482, 430], [540, 430], [740, 430], [798, 430], [482, 505], [798, 505], [394, 312], [874, 392]].forEach(([x, y], i) => { const a = Math.max(0, Math.sin(t * 3 + i * 1.9)) * 0.35, gg = ctx.createRadialGradient(x, y + 24, 3, x, y + 24, 40); gg.addColorStop(0, `rgba(255,220,120,${a})`); gg.addColorStop(1, "rgba(255,220,120,0)"); ctx.fillStyle = gg; ctx.fillRect(x - 40, y - 16, 80, 80); });
     ctx.restore();
     const sh = ctx.createLinearGradient(520, 0, W, 0); sh.addColorStop(0, "rgba(10,4,20,0)"); sh.addColorStop(1, "rgba(10,4,20,.18)"); ctx.fillStyle = sh; ctx.fillRect(520, 0, W - 520, H);
   } else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#150c3a"); g.addColorStop(0.75, "#e8704a"); g.addColorStop(1, "#ffc062"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }

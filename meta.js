@@ -136,9 +136,6 @@ function drawLoading(dt) {
   const z = 1.02 + 0.05 * smooth(t / LOAD.dur), ox = Math.sin(t * 0.35) * 8;
   ctx.save(); ctx.translate(W / 2 + ox, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
   if (IM.loading) ctx.drawImage(IM.loading, 0, 0, W, H); else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#150c3a"); g.addColorStop(1, "#e8704a"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-  // luna que late y ventanas que parpadean
-  const mg = ctx.createRadialGradient(1100, 190, 20, 1100, 190, 150 + Math.sin(t * 2) * 14); mg.addColorStop(0, "rgba(255,240,200,.35)"); mg.addColorStop(1, "rgba(255,240,200,0)"); ctx.fillStyle = mg; ctx.fillRect(900, 0, 380, 400);
-  [[482, 430], [540, 430], [740, 430], [798, 430], [482, 505], [798, 505], [394, 312], [874, 392]].forEach(([x, y], i) => { const a = Math.max(0, Math.sin(t * 3 + i * 1.9)) * 0.35; const g = ctx.createRadialGradient(x, y + 24, 3, x, y + 24, 40); g.addColorStop(0, `rgba(255,220,120,${a})`); g.addColorStop(1, "rgba(255,220,120,0)"); ctx.fillStyle = g; ctx.fillRect(x - 40, y - 16, 80, 80); });
   ctx.restore();
   // lluvia de partes y zapatillas
   for (const d of LOAD.drops) { d.y += d.v * dt; d.r += d.vr * dt; if (d.y > H + 50) { d.y = -60; d.x = rnd(0, W); } const x = d.x + Math.sin(t * 1.4 + d.p) * 22; if (d.shoe) drawShoe(x, d.y, d.s * 0.9, Math.sin(d.r) * 0.7); else drawPaperSprite(x, d.y, d.s, Math.sin(d.r) * 0.9); }
