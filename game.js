@@ -191,7 +191,7 @@ function button(id, x, y, w, h, label, fn, o = {}) {
   btns.push({ id, x, y, w, h, fn, disabled: o.disabled });
   if (hov && btnHover !== id) { btnHover = id; Snd.hover(); }
   const press = hov && M.down; ctx.save(); ctx.translate(0, press ? 3 : 0);
-  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+  if (!FASTBTN) { ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5; } else { ctx.fillStyle = "rgba(0,0,0,.35)"; rr(x + 2, y + 5, w, h, 12); ctx.fill(); }
   const g = ctx.createLinearGradient(0, y, 0, y + h);
   const base = o.color || ["#e0b25a", "#a8741f"]; g.addColorStop(0, o.disabled ? "#777" : hov ? "#ffe08a" : base[0]); g.addColorStop(1, o.disabled ? "#444" : hov ? "#d8a03a" : base[1]);
   ctx.fillStyle = g; rr(x, y, w, h, 12); ctx.fill(); ctx.shadowColor = "transparent"; ctx.lineWidth = 3; ctx.strokeStyle = "#3a200a"; ctx.stroke();
@@ -200,32 +200,72 @@ function button(id, x, y, w, h, label, fn, o = {}) {
   if (o.sub) txt(o.sub, x + w / 2, y + h - 8, { align: "center", size: 12, color: "#3a2008", font: F_TYPE });
   ctx.restore();
 }
-let btnHover = null;
+let btnHover = null, FASTBTN = false;
 
 /* ---------- RECONOCEDOR DE DÍGITOS ---------- */
 const CW = 50, CH = 56;
-const rc = document.createElement("canvas"); rc.width = 112; rc.height = 128; const rx = rc.getContext("2d", { willReadFrequently: true });
+const rc = document.createElement("canvas"); rc.width = 200; rc.height = 128; const rx = rc.getContext("2d", { willReadFrequently: true });
 const sc = document.createElement("canvas"); sc.width = 32; sc.height = 32; const sx = sc.getContext("2d", { willReadFrequently: true });
-function recognize(strokes) {
-  if (!strokes.length) return null;
-  rx.fillStyle = "#000"; rx.fillRect(0, 0, 112, 128); rx.strokeStyle = "#fff"; rx.fillStyle = "#fff"; rx.lineWidth = 11; rx.lineCap = rx.lineJoin = "round";
-  const kx = 112 / CW, ky = 128 / CH;
-  for (const s of strokes) { rx.beginPath(); rx.moveTo(s[0].x * kx, s[0].y * ky); for (let i = 1; i < s.length; i++) rx.lineTo(s[i].x * kx, s[i].y * ky); if (s.length === 1) rx.lineTo(s[0].x * kx + 0.1, s[0].y * ky); rx.stroke(); }
-  const id = rx.getImageData(0, 0, 112, 128).data; let x0 = 999, y0 = 999, x1 = -1, y1 = -1, ink = 0;
-  for (let y = 0; y < 128; y++) for (let x = 0; x < 112; x++) if (id[(y * 112 + x) * 4] > 64) { ink++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+// --- reconocedor: red neuronal + conjunto de variantes (grosor, des-inclinado) + reglas geométricas para el 1 y el 7
+function rasterVec(strokes, lw, shear, cy) {
+  rx.fillStyle = "#000"; rx.fillRect(0, 0, 200, 128); rx.strokeStyle = "#fff"; rx.fillStyle = "#fff"; rx.lineWidth = lw; rx.lineCap = rx.lineJoin = "round";
+  const kx = 112 / CW, ky = 128 / CH, X = pt => (pt.x - shear * (pt.y - cy)) * kx + 44, Y = pt => pt.y * ky;
+  for (const st of strokes) { rx.beginPath(); rx.moveTo(X(st[0]), Y(st[0])); for (let i = 1; i < st.length; i++) rx.lineTo(X(st[i]), Y(st[i])); if (st.length === 1) rx.lineTo(X(st[0]) + 0.1, Y(st[0])); rx.stroke(); }
+  const id = rx.getImageData(0, 0, 200, 128).data; let x0 = 999, y0 = 999, x1 = -1, y1 = -1;
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 200; x++) if (id[(y * 200 + x) * 4] > 64) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) return null; x1++; y1++;
   const w = x1 - x0, h = y1 - y0; if (w < 14 && h < 24) return null;
-  const s = 28 / Math.max(w, h), nw = Math.max(1, Math.round(w * s)), nh = Math.max(1, Math.round(h * s));
+  const sc_ = 28 / Math.max(w, h), nw = Math.max(1, Math.round(w * sc_)), nh = Math.max(1, Math.round(h * sc_));
   sx.fillStyle = "#000"; sx.fillRect(0, 0, 32, 32); sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = "high";
   sx.drawImage(rc, x0, y0, w, h, (32 - nw) >> 1, (32 - nh) >> 1, nw, nh);
   const d = sx.getImageData(0, 0, 32, 32).data, v = new Float32Array(64); let mx = 0.0001;
   for (let by = 0; by < 8; by++) for (let bx = 0; bx < 8; bx++) { let a = 0; for (let yy = 0; yy < 4; yy++) for (let xx = 0; xx < 4; xx++) a += d[((by * 4 + yy) * 32 + bx * 4 + xx) * 4] / 255; v[by * 8 + bx] = a / 16; if (v[by * 8 + bx] > mx) mx = v[by * 8 + bx]; }
   for (let i = 0; i < 64; i++) v[i] /= mx;
+  return v;
+}
+function netProbs(v) {
   const [W1, b1, W2, b2] = DIGIT_NET, h1 = new Float32Array(W1.length);
   for (let j = 0; j < W1.length; j++) { let a = b1[j]; const w1 = W1[j]; for (let i = 0; i < 64; i++) a += w1[i] * v[i]; h1[j] = a > 0 ? a : 0; }
   const o = []; let om = -1e9; for (let k = 0; k < 10; k++) { let a = b2[k]; const w2 = W2[k]; for (let j = 0; j < h1.length; j++) a += w2[j] * h1[j]; o.push(a); if (a > om) om = a; }
-  let sum = 0; const e = o.map(a => { const q = Math.exp(a - om); sum += q; return q; }); let bi = 0; for (let k = 1; k < 10; k++) if (e[k] > e[bi]) bi = k;
-  return { d: bi, conf: e[bi] / sum };
+  let sum = 0; const e = o.map(a => { const q = Math.exp(a - om); sum += q; return q; }); return e.map(q => q / sum);
+}
+// rasgos geométricos de los trazos originales (independientes de la red)
+function strokeFeatures(strokes) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0, sx_ = 0, sy_ = 0;
+  for (const st of strokes) for (const q of st) { n++; sx_ += q.x; sy_ += q.y; if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }
+  const w = x1 - x0, h = y1 - y0; if (!n || h < 8) return null; const mx = sx_ / n, my = sy_ / n; let cxy = 0, cyy = 0;
+  for (const st of strokes) for (const q of st) { cxy += (q.x - mx) * (q.y - my); cyy += (q.y - my) * (q.y - my); }
+  const shear = cyy > 1 ? Math.max(-0.7, Math.min(0.7, cxy / cyy)) : 0;
+  // segmentos: largo vertical (±28º), barras horizontales (±24º) arriba/abajo, cierres
+  let vert0 = 1e9, vert1 = -1e9, vertLen = 0, topBar = 0, botBar = 0, midBar = 0, pathLen = 0;
+  for (const st of strokes) for (let i = 1; i < st.length; i++) {
+    const a = st[i - 1], b = st[i], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy); if (L < 0.5) continue; pathLen += L;
+    if (Math.abs(dx) <= Math.abs(dy) * 0.55) { vertLen += L; vert0 = Math.min(vert0, a.y, b.y); vert1 = Math.max(vert1, a.y, b.y); }
+    else if (Math.abs(dy) <= Math.abs(dx) * 0.45) { const yr = ((a.y + b.y) / 2 - y0) / h; if (yr < 0.34) topBar += Math.abs(dx); else if (yr > 0.72) botBar += Math.abs(dx); else midBar += Math.abs(dx); }
+  }
+  const vcov = vert1 > vert0 ? (vert1 - vert0) / h : 0;
+  const first = strokes[0], last = strokes[strokes.length - 1], sP = first[0], eP = last[last.length - 1];
+  const closed = Math.hypot(sP.x - eP.x, sP.y - eP.y) < Math.max(w, h) * 0.28 && pathLen > (w + h) * 1.1 && strokes.length === 1;
+  return { w, h, aspect: w / Math.max(h, 1), shear, vcov, vertLen, topBar: topBar / Math.max(w, 1), botBar: botBar / Math.max(w, 1), midBar: midBar / Math.max(w, 1), closed, pathLen, n: strokes.length };
+}
+function recognize(strokes) {
+  if (!strokes.length) return null;
+  const f = strokeFeatures(strokes), cy = CH / 2, sh = f ? f.shear : 0;
+  const variants = [[11, 0], [8, 0], [14, 0], [10, sh], [13, sh * 0.6]];
+  const acc = new Float32Array(10); let used = 0;
+  for (const [lw, shear] of variants) { const v = rasterVec(strokes, lw, shear, cy); if (!v) continue; const pr = netProbs(v); for (let k = 0; k < 10; k++) acc[k] += pr[k]; used++; }
+  if (!used) return null; for (let k = 0; k < 10; k++) acc[k] /= used;
+  let bi = 0; for (let k = 1; k < 10; k++) if (acc[k] > acc[bi]) bi = k; let conf = acc[bi];
+  // reglas del «1»: palo vertical (aunque lleve rabito diagonal, base o esté inclinado) y sin barra superior que lo haga un 7
+  if (f) {
+    const stem = f.vcov >= 0.72 && f.vertLen >= f.h * 0.7, flag7 = f.topBar >= 0.55 && f.aspect >= 0.5;
+    const straight = f.n === 1 && f.pathLen < Math.hypot(f.w, f.h) * 1.15 && Math.abs(f.shear) < 0.85;
+    const narrow = f.aspect < 0.5, oneLike = stem && !flag7 && !f.closed && f.midBar < 0.5 && (narrow || (f.botBar >= 0.5 && f.aspect < 0.85 && acc[7] + acc[1] > acc[bi] * 0.5));
+    if (bi !== 1 && (straight || oneLike) && acc[0] < 0.5 && acc[8] < 0.5) { bi = 1; conf = Math.max(conf, 0.8); }
+    else if (bi === 7 && !flag7 && stem && f.aspect < 0.6 && acc[1] > 0.12) { bi = 1; conf = Math.max(acc[1], 0.7); }
+    else if (bi === 1 && flag7 && f.aspect > 0.65 && acc[7] > 0.2) { bi = 7; conf = Math.max(acc[7], 0.65); }
+  }
+  return { d: bi, conf };
 }
 function flushCells(p) { for (const c of p.player.cells) if (c.dirty) { const r = recognize(c.strokes); c.digit = r ? r.d : null; c.conf = r ? r.conf : 0; c.dirty = false; } }
 
@@ -234,6 +274,15 @@ const BOXES = [{ x: 38, y: 466, w: 26, label: "Amonestación", col: "#222" }, { 
 const cellRect = (i, j) => ({ x: 30 + i * 204 + j * 56, y: 542, w: CW, h: CH });
 const SIGR = { x: 30, y: 628, w: 300, h: 60 };
 
+function timePreview(p) {
+  const pl = p.player, e = p.expected; if (!pl || !e || e.void) return null;
+  const vals = [0, 1, 2].map(i => (pl.cells[i * 2].digit || 0) * 10 + (pl.cells[i * 2 + 1].digit || 0)), any = vals.some(v => v);
+  if (!pl.boxes[1] && !any) return null;
+  const rango = (d, w, m) => [d + 7 * w + 28 * m, d + 7 * w + 31 * m]; let ok;
+  if (e.box === 1) { const [lo, hi] = rango(e.d, e.w, e.m), [plo, phi] = rango(vals[0], vals[1], vals[2]); ok = (vals[0] === e.d && vals[1] === e.w && vals[2] === e.m) || (plo >= lo && phi <= hi); } else ok = !any;
+  const text = any ? fmtExp({ box: 1, d: vals[0], w: vals[1], m: vals[2] }).replace("Expulsión ", "") : "nada (0)";
+  return { ok, text };
+}
 function evaluate(p) {
   flushCells(p);
   if (p.expected.void) return { ok: false, msgs: ["Era un parte sin sentido: había que ANULARLO"], vals: [0, 0, 0] };
@@ -348,6 +397,10 @@ function drawPaper(p, t) {
   if (!pl.sig.length) txt("firma aquí con el ratón", SIGR.x + SIGR.w / 2, SIGR.y + 30, { size: 22, font: F_HAND, color: "rgba(0,0,0,.22)", align: "center" });
   for (const s of pl.sig) penLine(s, 2.6, "#0b2a8a");
   if (pl.sig.length) txt("borrar", SIGR.x + SIGR.w - 6, SIGR.y - 4, { size: 12, font: F_TYPE, color: "#a01818", align: "right", weight: "bold" });
+  // vista previa de la expulsión: lo que has escrito y si cuadra (✓ / ✗)
+  { const tp = timePreview(p); if (tp) { const bx = 350, by = 628, bw = 262, bh = 60; ctx.fillStyle = tp.ok ? "rgba(210,245,210,.85)" : "rgba(255,215,205,.85)"; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = tp.ok ? "#2a8a3a" : "#b02a1a"; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
+    txt("EXPULSIÓN: lo que pones", bx + 8, by + 14, { size: 11, font: F_TYPE, color: "#4a3a20", weight: "bold" }); txt(tp.text, bx + 8, by + 42, { size: 24, font: F_HAND, color: "#0b2a8a" });
+    txt(tp.ok ? "✔" : "✘", bx + bw - 26, by + 44, { size: 40, weight: "bold", color: tp.ok ? "#1e9a3a" : "#c02a1a", align: "center" }); } }
   // sellos de resultado
   if (p.result && (p.st === "stamp" || p.st === "exit")) {
     const k = back(p.at / 0.35), ok = p.result.ok;
@@ -648,8 +701,8 @@ function drawDlg() {
 
 /* ---------- MADRE ---------- */
 function startMother(p) {
-  const reason = pick(MOM_REASONS), mom = pick(MOM_NAMES);
-  S2 = { p, reason, mom, stage: "arrive", t: 0, x: 1400, called: false, res: null, look: look(true), stuLook: look(p.student.gender === "f"), momAngry: 1, happy: 0, ph: 0 };
+  const reason = nextOf(MOM_REASONS), mom = nextOf(MOM_NAMES), arch = nextOf(MOM_ARCH);
+  S2 = { p, reason, mom, arch, stage: "arrive", t: 0, x: 1400, called: false, res: null, look: look(true), stuLook: look(p.student.gender === "f"), momAngry: 1, happy: 0, ph: 0 };
   S2.look.hs = pick([1, 2, 3]); S2.look.glasses = chance(0.5) ? 1 : 0; G.momCount++;
   DLG.q = []; DLG.cur = null; DLG.done = true;
   go("mother", () => { Snd.music("tense"); Snd.knock(); setTimeout(() => Snd.door(), 700); });
@@ -665,12 +718,8 @@ function momDecide(keep) {
   if (correct) { Snd.ok(); S2.momAngry = keep ? 1 : 0; } else { Snd.bad(); S2.momAngry = keep ? 1 : 0; }
   G.last = { p: S2.p, r: { ok: correct, msgs: [] }, ok: correct, pts };
   feed(correct ? "Decisión acertada con la madre: +" + pts : "Decisión errónea con la madre: " + pts, correct ? "#8fe28f" : "#ff8a8a");
-  const l = [];
-  if (correct && keep) l.push("«Pues vaya… está bien, me callo.»", "«Mmm. Tiene usted razón. Ay, este niño…»");
-  else if (correct && !keep) l.push("«¡Gracias, gracias! ¡Es usted un santo!»", "«Sabía que se haría justicia. Gracias.»");
-  else if (!correct && keep) l.push("«¡Esto va a la inspección educativa! ¡Me voy a quejar al presidente!»", "«¡Qué injusticia! ¡Me lo voy a pensar mucho!»");
-  else l.push("«Muy amable… (y ahora a por la tarta que le prometí a mi hijo…)»", "«Gracias. (Me ha creído, ¡qué ingenua gente!)»");
-  dlgPush("Madre de " + S2.p.student.first, pick(l), 330, "#8a2a1a");
+  const l = correct ? (keep ? MOM_RES.ckeep : MOM_RES.crel) : (keep ? MOM_RES.wkeep : MOM_RES.wrel);
+  dlgPush("Madre de " + S2.p.student.first + " (" + S2.arch.t + ")", nextOf(l), 330, "#8a2a1a");
 }
 function drawMotherRoom() {
   const g = ctx.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, "#d7c8a0"); g.addColorStop(1, "#bda676"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -690,7 +739,7 @@ function drawMotherRoom() {
 }
 function updateMother(dt) {
   S2.t += dt; dlgUpdate(dt); S2.ph += dt * 9;
-  if (S2.stage === "arrive") { S2.x = Math.max(300, 1400 - ease(S2.t / 2.1) * 1100); if (Math.floor(S2.t * 4) !== Math.floor((S2.t - dt) * 4) && S2.t < 2) Snd.step(); if (S2.t > 2.2) { S2.stage = "rant"; S2.t = 0; if (S2.p.insulted) dlgPush("Madre de " + S2.p.student.first + " (" + S2.mom + ")", "¡¿ASÍ QUE «A TOMAR POR CULO»?! ¡A ver si me lo repite a la cara!", 330, "#8a2a1a"); dlgPush("Madre de " + S2.p.student.first + " (" + S2.mom + ")", gen(pick(MOM_ARRIVE), S2.p.student.gender, S2.p.student.first), 300, "#8a2a1a"); dlgPush("Madre de " + S2.p.student.first + " (" + S2.mom + ")", momReason(), 300, "#8a2a1a"); Snd.angryVoice(); } }
+  if (S2.stage === "arrive") { S2.x = Math.max(300, 1400 - ease(S2.t / 2.1) * 1100); if (Math.floor(S2.t * 4) !== Math.floor((S2.t - dt) * 4) && S2.t < 2) Snd.step(); if (S2.t > 2.2) { S2.stage = "rant"; S2.t = 0; if (S2.p.insulted) dlgPush("Madre de " + S2.p.student.first + " (" + S2.mom + ")", "¡¿ASÍ QUE «A TOMAR POR CULO»?! ¡A ver si me lo repite a la cara!", 330, "#8a2a1a"); dlgPush("Madre de " + S2.p.student.first + " (" + S2.mom + ", " + S2.arch.t + ")", gen(nextOf(chance(0.6) ? S2.arch.arrive : MOM_ARRIVE), S2.p.student.gender, S2.p.student.first), 300, "#8a2a1a"); dlgPush("Madre de " + S2.p.student.first + " (" + S2.mom + ")", momReason(), 300, "#8a2a1a"); Snd.angryVoice(); } }
   if (S2.stage === "rant" && DLG.done && !DLG.cur && S2.t > 0.3) S2.stage = "choice";
   if (S2.stage === "info" && DLG.done && !DLG.cur && S2.t > 0.3) S2.stage = "choice";
   if (S2.stage === "result" && DLG.done && S2.t > 3.2) { S2.stage = "leave"; S2.t = 0; }
@@ -752,7 +801,7 @@ const OPATH = [[-296, 128], [-70, 140], [0, 232]]; let OPLEN = 0; for (let i = 0
 function pathPos(d) { let r = d; for (let i = 0; i < OPATH.length - 1; i++) { const a = OPATH[i], b = OPATH[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (r <= L) { const k = r / L; return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k }; } r -= L; } const e = OPATH[OPATH.length - 1]; return { x: e[0], z: e[1] }; }
 
 function startOffice() {
-  const p = S2.p, jefa = pick(CALABOZO_NAMES);
+  const p = S2.p, jefa = nextOf(CALABOZO_NAMES);
   S2.office = { t: 0, stage: "enter", prog: 0, sit: 0, jefa, jl: look(true), ph: 0 }; S2.office.jl.hs = 2; S2.office.jl.glasses = 1; S2.office.jl.shirt = "#6a2a5a"; S2.office.jl.skin = "#f0c8a0";
   Object.assign(CAM, { x: -150, y: 160, z: -470, yaw: 0.3 });
   DLG.q = []; DLG.cur = null; DLG.done = true; S2.called = true; G.stress = Math.min(100, G.stress + 3);
@@ -761,9 +810,9 @@ function startOffice() {
 function updateOffice(dt) {
   const o = S2.office; o.t += dt; dlgUpdate(dt); o.ph += dt * 10; const st = S2.p.student;
   if (o.stage === "enter") { o.prog += dt * 150; if (Math.floor(o.t * 3.2) !== Math.floor((o.t - dt) * 3.2)) Snd.step(); if (o.prog >= OPLEN) { o.prog = OPLEN; o.stage = "sit"; o.t = 0; Snd.chair(); } }
-  else if (o.stage === "sit") { o.sit = Math.min(1, o.t / 0.6); if (o.t > 0.9) { o.stage = "talk"; o.t = 0; const j = "Jefa de Estudios, " + o.jefa; dlgPush(j, gen("Pase, siéntese en la sillita. Dirección quiere saber si fue {el} alumn{o} {n} quien hizo lo que dice el parte.", st.gender, st.first), 220, "#6a2a5a"); dlgPush(st.first + " " + st.last.split(" ")[0], gen(S2.reason.stu, st.gender, st.first), 520 + (st.gender === "f" ? 80 : 0), "#2a5aa0"); dlgPush(j, "Gracias. Ya puede volver a su clase. Dirección, usted decide.", 220, "#6a2a5a"); } }
+  else if (o.stage === "sit") { o.sit = Math.min(1, o.t / 0.6); if (o.t > 0.9) { o.stage = "talk"; o.t = 0; const j = nextOf(JEFA_TITLES) + ", " + o.jefa; dlgPush(j, gen(nextOf(JEF_OPEN), st.gender, st.first), 220, "#6a2a5a"); dlgPush(st.first + " " + st.last.split(" ")[0], gen(S2.reason.stu, st.gender, st.first), 520 + (st.gender === "f" ? 80 : 0), "#2a5aa0"); dlgPush(j, nextOf(JEF_CLOSE), 220, "#6a2a5a"); } }
   else if (o.stage === "talk" && DLG.done && !DLG.cur && o.t > 0.3) { o.stage = "leave"; o.t = 0; o.sit = 0; Snd.chair(); Snd.door(); }
-  else if (o.stage === "leave") { o.prog -= dt * 170; o.sit = 0; if (Math.floor(o.t * 3.4) !== Math.floor((o.t - dt) * 3.4)) Snd.step(); if (o.prog <= 0) { S2.stage = "info"; S2.t = 0; go("mother", () => { Snd.music("tense"); const r = S2.reason.valid; DLG.q = []; DLG.cur = null; DLG.done = true; dlgPush("Información de Jefatura", r ? "El alumno parece decir la verdad: su historia encaja con la de la madre." : "El alumno ha confesado, aunque con matices. La madre exagera.", 250, "#6a2a5a"); S2.stage = "info"; S2.t = 0; }); } }
+  else if (o.stage === "leave") { o.prog -= dt * 170; o.sit = 0; if (Math.floor(o.t * 3.4) !== Math.floor((o.t - dt) * 3.4)) Snd.step(); if (o.prog <= 0) { S2.stage = "info"; S2.t = 0; go("mother", () => { Snd.music("tense"); const r = S2.reason.valid; DLG.q = []; DLG.cur = null; DLG.done = true; dlgPush("Información de Jefatura", nextOf(r ? JEF_INFO.ok : JEF_INFO.ko), 250, "#6a2a5a"); S2.stage = "info"; S2.t = 0; }); } }
   // cámara cinematográfica: travelling de entrada, empuje durante el interrogatorio, retirada al salir
   const T = o.stage === "enter" ? { x: -40, y: 150, z: -360, yaw: 0.06 } : o.stage === "leave" ? { x: -90, y: 150, z: -400, yaw: 0.2 } : { x: 10, y: 135, z: -300 + Math.min(40, o.t * 6), yaw: Math.sin(now * 0.35) * 0.07 };
   const k = Math.min(1, dt * (o.stage === "enter" ? 0.9 : 1.4)); CAM.x += (T.x - CAM.x) * k; CAM.y += (T.y - CAM.y) * k; CAM.z += (T.z - CAM.z) * k; CAM.yaw += (T.yaw - CAM.yaw) * k;

@@ -1,0 +1,5 @@
+trailer/*.mp4
+trailer/sfx.wav
+trailer/stills/
+*.silent.mp4
+node_modules/

@@ -51,7 +51,7 @@ let CALL = null;
 function startCall(p) {
   const dad = chance(0.3), st = p.student, pers = pick(["colabora", "colabora", "defensora", "defensora", "pasota", "agresiva"]);
   p.called = true;
-  CALL = { p, dad, parent: dad ? "Padre" : "Madre", name: dad ? pick(["Paco", "Julián", "Andrés", "Ramón", "Toni", "Manolo", "Javier", "Rubén"]) : pick(MOM_NAMES), pers, phase: "ring", round: 0, t: 0, who: "", text: "", shown: 0, opts: [], tones: [], look: look(!dad), ringT: 0, used: {} };
+  CALL = { p, dad, parent: dad ? "Padre" : "Madre", name: dad ? nextOf(DAD_NAMES) : nextOf(MOM_NAMES), pers, phase: "ring", round: 0, t: 0, who: "", text: "", shown: 0, opts: [], tones: [], look: look(!dad), ringT: 0, used: {} };
   G.call = true; Snd.ring();
 }
 function callSay(who, text, pitch) { const C = CALL, st = C.p.student; C.who = who; C.text = gen(text, st.gender, st.first).replace(/@/g, C.dad ? "o" : "a"); C.shown = 0; C.pitch = pitch; C.t = 0; }
@@ -60,13 +60,13 @@ function callSkip() { if (CALL && CALL.phase !== "ring" && !callDone()) CALL.sho
 function callOptions() {
   const C = CALL, r = C.round;
   const list = r === 0 ? ["seria", "amable", "borde", "fuera"] : ["seria", "amable", "borde", "fuera"];
-  C.opts = list.map(k => ({ k, line: pick(SAY[k][Math.min(r, SAY[k].length - 1)]) })); C.phase = "choose";
+  C.opts = list.map(k => ({ k, line: nextOf(SAY[k][Math.min(r, SAY[k].length - 1)]) })); C.phase = "choose";
 }
 function callChoose(o) {
   const C = CALL; C.tone = o.k; C.tones.push(o.k); C.phase = "you"; callSay("Tú (Dirección)", o.line, 200); Snd.click();
 }
 function callReply() {
-  const C = CALL, pool = FAM_REPLY[C.pers][C.tone], fresh = pool.filter(x => !C.used[x]), line = pick(fresh.length ? fresh : pool); C.used[line] = 1;
+  const C = CALL, pool = FAM_REPLY[C.pers][C.tone], fresh = pool.filter(x => !C.used[x]), line = nextOf(fresh.length ? fresh : pool); C.used[line] = 1;
   C.phase = "them"; callSay(C.parent + " de " + C.p.student.first, line, C.dad ? 150 : 330); if (C.tone === "fuera" || C.pers === "agresiva") Snd.angryVoice();
 }
 function callEnd() { // consecuencias de lo que has dicho
@@ -86,7 +86,7 @@ function callEnd() { // consecuencias de lo que has dicho
 function closeCall() { G.call = false; CALL = null; saveGame(); }
 function updateCall(dt) {
   const C = CALL; C.t += dt;
-  if (C.phase === "ring") { C.ringT += dt; if (C.ringT > 1.1 && C.t < 1.8) { C.ringT = 0; Snd.ring(); } if (C.t > 2) { C.phase = "hello"; callSay(C.parent + " de " + C.p.student.first, pick(HELLO[C.pers]), C.dad ? 150 : 330); } return; }
+  if (C.phase === "ring") { C.ringT += dt; if (C.ringT > 1.1 && C.t < 1.8) { C.ringT = 0; Snd.ring(); } if (C.t > 2) { C.phase = "hello"; callSay(C.parent + " de " + C.p.student.first, nextOf(HELLO[C.pers]), C.dad ? 150 : 330); } return; }
   if (C.phase !== "end" && C.shown < C.text.length) { const a = Math.floor(C.shown); C.shown += dt * 42; const b = Math.floor(C.shown); if (b > a && b % 2 === 0 && C.text[b - 1] !== " ") Snd.blip(C.pitch); if (C.shown >= C.text.length) { C.shown = C.text.length; C.t = 0; } return; }
   if (C.phase === "hello" && C.t > 0.5) callOptions();
   else if (C.phase === "you" && C.t > 0.8) callReply();
